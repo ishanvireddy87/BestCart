@@ -1,0 +1,16 @@
+---
+description: BestCart project rules
+alwaysApply: true
+---
+
+# BestCart rules
+
+- Stack: Python 3.11, FastAPI, Pydantic v2, pytest, ruff, full type hints. Commands are Windows PowerShell.
+- Pricing math is deterministic code only. Never let an LLM calculate prices, fees, discounts or totals. LLMs only parse, match and explain.
+- Money is exact: use integer paise or Decimal, never float.
+- Data sources allowed: official MCP/APIs, the user's own screenshots, and clearly labeled synthetic fixtures. No scraping that violates platform terms.
+- Label all synthetic data as synthetic. Report only metrics that were actually measured. State limitations plainly.
+- Never commit credentials. Secrets live in .env (git-ignored); keep .env.example up to date with empty values.
+- Work one step at a time and keep changes small. Do not start features from a later step.
+- Every change needs tests. Run `.\tasks.ps1 check` (ruff + pytest) before finishing.
+- Use conventional commit messages (feat:, fix:, test:, chore:, docs:).

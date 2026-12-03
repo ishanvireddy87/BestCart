@@ -19,25 +19,81 @@ platform fee + packaging + taxes/surge - coupons - bank offers - membership perk
 ```powershell
 .\tasks.ps1 setup     # venv, install deps, pre-commit hooks, creates .env
 .\.venv\Scripts\Activate.ps1
-.\tasks.ps1 check     # ruff + pytest
+.\tasks.ps1 check     # ruff + pytest with the coverage gate
 ```
 
 Other tasks: `.\tasks.ps1 lint`, `.\tasks.ps1 fmt`, `.\tasks.ps1 test`. A `Makefile` mirrors these.
+
+## How landed cost is calculated (Step 1)
+
+`landed_cost(quote, cart)` is a pure function: the same inputs always give the same result.
+
+- **Money** is integer paise and rates are basis points. No floats. Percentages round half up.
+- **Fees** come from the platform quote. A fee with a free-above threshold is waived once the
+  items subtotal reaches it (checked before discounts).
+- **Eligibility** of an offer: validity window (inclusive), minimum order, bank, first order,
+  membership. Every skipped offer is returned with its reason.
+- **Discounts** are a percent or flat amount of the items subtotal, capped per offer, and never
+  exceed the items subtotal. Fees are never discounted.
+- **Stacking:** stackable offers combine; a non-stackable offer applies alone. The valid
+  combination with the lowest landed cost wins, and ties go to the stackable group.
+- **Perks:** an offer can waive whole fee kinds (for example free delivery for members).
+
+```python
+from datetime import date
+
+from bestcart.models import Cart, Fee, FeeKind, Item, Offer, OfferKind, PlatformQuote
+from bestcart.money import format_inr
+from bestcart.pricing import landed_cost
+
+quote = PlatformQuote(
+    platform="Swiggy",
+    items=[Item(name="Nerds Gelato 100ml", unit_price_paise=24_900)],
+    fees=[
+        Fee(kind=FeeKind.DELIVERY, amount_paise=4_900, free_above_paise=29_900),
+        Fee(kind=FeeKind.PLATFORM, amount_paise=500),
+    ],
+    offers=[Offer(code="SAVE50", kind=OfferKind.COUPON, flat_paise=5_000)],
+    synthetic=True,  # example data, not a real quote
+)
+result = landed_cost(quote, Cart(as_of=date(2026, 12, 3)))
+print(format_inr(result.total_paise))  # ₹253.00
+```
 
 ## Repo layout
 
 | Path | Purpose |
 |------|---------|
-| `src/bestcart/` | Library code |
-| `tests/` | pytest suite |
+| `src/bestcart/money.py` | Exact money helpers (paise, basis points, INR formatting) |
+| `src/bestcart/models.py` | Pydantic models: `Item`, `Fee`, `Offer`, `PlatformQuote`, `Cart` |
+| `src/bestcart/pricing.py` | The landed-cost calculator and its breakdown models |
+| `tests/` | pytest suite, including seeded randomized invariant tests |
 | `data/` | Fixtures (all synthetic data is labeled as such) |
 | `docs/` | Design notes and diagrams |
 | `evals/` | Evaluation sets and scripts |
 
+## Measured so far
+
+| What | Result |
+|------|--------|
+| Automated tests | 113 passing (`.\tasks.ps1 test`) |
+| Coverage gate | 90% minimum, enforced locally and in CI |
+| Randomized invariant checks | 300 seeded baskets, 5 invariants (never negative, never above sticker price, discounts within items, order-independent, adding an offer never raises the price) |
+
+## Known limitations (pricing engine)
+
+- Discounts apply to the items subtotal only. Some real bank offers apply to the whole bill.
+- `stackable` is one yes/no flag; there are no exclusion groups and no usage limits ("once per user").
+- Taxes are the amounts a platform shows (`FeeKind.TAX`); GST is not computed here.
+- Fee waivers are whole-fee only (no partial delivery discounts).
+- Membership is matched by platform name (for example `{"swiggy"}`), not by plan.
+- A free-above threshold counts as met at the exact amount and ignores discounts. Each platform
+  may differ, so fixtures must encode each app's rule as shown.
+
 ## Roadmap and progress
 
 - [x] **Step 0** Scaffold: pyproject, ruff, pre-commit, pytest, `.env.example`, GitHub Actions CI
-- [ ] Step 1 Domain models + pricing engine
+- [x] **Step 1** Domain models + deterministic pricing engine
 - [ ] Step 2 Platform adapter interface + synthetic fixtures
 - [ ] Step 3 Product matching baseline
 - [ ] Step 4 Fine-tuned matcher (PyTorch)
