@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC GROUND TRUTH. Hand-written labels over the invented fixture catalogs: which listings are the same product. Families group look-alike products and decide the train/test split, so a whole family is either seen in training or held out.",
+  "products": {
+    "wonka-nerds-100ml": {"family": "ice-cream", "split": "train", "listings": ["swg-001", "zmt-1001", "zpt-a01", "imt-501", "tng-001"]},
+    "amul-vanilla-1l": {"family": "ice-cream", "split": "train", "listings": ["swg-002", "zmt-1002", "zpt-a02", "imt-502", "tng-002"]},
+    "amul-vanilla-500ml": {"family": "ice-cream", "split": "train", "listings": ["swg-003", "zmt-1003", "zpt-a03", "imt-503", "tng-003"]},
+    "cornetto-double-choc-120ml": {"family": "ice-cream", "split": "train", "listings": ["zpt-a11", "imt-511"]},
+    "mango-sorbet-100ml": {"family": "ice-cream", "split": "train", "listings": ["zmt-1013", "tng-011"]},
+    "coca-cola-750ml": {"family": "soft-drink", "split": "train", "listings": ["swg-004", "zmt-1004", "zpt-a04", "imt-504", "tng-004"]},
+    "mother-dairy-toned-milk-500ml": {"family": "milk", "split": "train", "listings": ["swg-010", "zmt-1010", "zpt-a10", "imt-510", "tng-010"]},
+    "paneer-tikka-roll": {"family": "rolls", "split": "train", "listings": ["swg-011", "zmt-1011"]},
+    "cheese-burger": {"family": "burgers", "split": "train", "listings": ["swg-012", "zmt-1012"]},
+    "lays-classic-52g": {"family": "chips", "split": "test", "listings": ["swg-005", "zmt-1005", "zpt-a05", "imt-505", "tng-005"]},
+    "lays-magic-masala-52g": {"family": "chips", "split": "test", "listings": ["swg-006", "zmt-1006", "zpt-a06", "imt-506", "tng-006"]},
+    "maggi-masala-70g": {"family": "noodles", "split": "test", "listings": ["swg-008", "zmt-1008", "zpt-a08", "imt-508", "tng-008"]},
+    "maggi-masala-4pack-280g": {"family": "noodles", "split": "test", "listings": ["swg-009", "zpt-a09", "imt-509", "tng-009"]},
+    "maggi-masala-family-560g": {"family": "noodles", "split": "test", "listings": ["zmt-1009"]},
+    "dairy-milk-silk-60g": {"family": "chocolate", "split": "test", "listings": ["swg-007", "zmt-1007", "zpt-a07", "imt-507", "tng-007"]},
+    "good-day-cashew-cookies-75g": {"family": "cookies", "split": "test", "listings": ["zpt-a12"]},
+    "choco-lava-cake": {"family": "dessert", "split": "test", "listings": ["swg-013"]},
+    "real-fruit-power-juice-1l": {"family": "juice", "split": "test", "listings": ["zpt-a13"]},
+    "tropicana-orange-juice-1l": {"family": "juice", "split": "test", "listings": ["imt-512"]}
+  }
+}
