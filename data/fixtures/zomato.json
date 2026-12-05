@@ -1,0 +1,31 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC DATA. Product and brand names are real-world names used only for realism. Every price, fee, offer, store and stock status is invented for development and testing; none of it comes from Zomato. The fees describe one made-up busy-hour snapshot that includes a Rs 20 surge fee.",
+  "platform": "Zomato",
+  "listings": [
+    {"listing_id": "zmt-1001", "name": "Wonka Nerds Gelato 100ml", "unit_price_paise": 25900, "store": "Creamstone Ice Creams"},
+    {"listing_id": "zmt-1002", "name": "Amul Real Vanilla Ice Cream 1000ml Tub", "unit_price_paise": 28900, "store": "Fresh Basket"},
+    {"listing_id": "zmt-1003", "name": "Amul Real Vanilla Ice Cream 500ml Tub", "unit_price_paise": 15900, "store": "Fresh Basket"},
+    {"listing_id": "zmt-1004", "name": "Coca Cola Soft Drink 750ml PET", "unit_price_paise": 4200, "store": "Fresh Basket"},
+    {"listing_id": "zmt-1005", "name": "Lay's Chips - Classic Salted (52 gm)", "unit_price_paise": 2000, "store": "Fresh Basket"},
+    {"listing_id": "zmt-1006", "name": "Lay's Chips - Magic Masala (52 gm)", "unit_price_paise": 2000, "store": "Fresh Basket"},
+    {"listing_id": "zmt-1007", "name": "Cadbury Dairy Milk Silk 60gm", "unit_price_paise": 8800, "store": "Fresh Basket"},
+    {"listing_id": "zmt-1008", "name": "Maggi Masala Instant Noodles 70gm", "unit_price_paise": 1400, "store": "Fresh Basket"},
+    {"listing_id": "zmt-1009", "name": "Maggi Masala Noodles Family Pack 560gm", "unit_price_paise": 10400, "store": "Fresh Basket"},
+    {"listing_id": "zmt-1010", "name": "Mother Dairy Toned Milk Pouch 500ml", "unit_price_paise": 3000, "store": "Fresh Basket"},
+    {"listing_id": "zmt-1011", "name": "Paneer Tikka Kathi Roll", "unit_price_paise": 18900, "store": "Roll Junction"},
+    {"listing_id": "zmt-1012", "name": "Cheese Burger Classic", "unit_price_paise": 16900, "store": "Burger Barn"},
+    {"listing_id": "zmt-1013", "name": "Mango Sorbet 100ml", "unit_price_paise": 18900, "store": "Creamstone Ice Creams", "available": false}
+  ],
+  "fees": [
+    {"kind": "delivery", "amount_paise": 3900, "free_above_paise": 39900},
+    {"kind": "platform", "amount_paise": 600},
+    {"kind": "surge", "amount_paise": 2000}
+  ],
+  "offers": [
+    {"code": "WELCOME100", "kind": "coupon", "description": "Rs 100 off a first order of Rs 499 or more", "flat_paise": 10000, "min_order_paise": 49900, "first_order_only": true, "stackable": false, "valid_until": "2026-12-31"},
+    {"code": "BIGBITE", "kind": "coupon", "description": "Rs 60 off orders of Rs 599 or more", "flat_paise": 6000, "min_order_paise": 59900, "stackable": false, "valid_until": "2026-12-31"},
+    {"code": "ICICI15", "kind": "bank", "description": "15% off up to Rs 120 with an ICICI card on orders of Rs 349 or more", "bank": "icici", "percent_bps": 1500, "max_discount_paise": 12000, "min_order_paise": 34900, "valid_until": "2026-12-31"},
+    {"code": "ZOMATOGOLD", "kind": "membership", "description": "Free delivery and no surge fee for Gold members", "waives_fees": ["delivery", "surge"], "valid_until": "2026-12-31"}
+  ]
+}

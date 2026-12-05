@@ -135,3 +135,35 @@ class Cart(DomainModel):
     @classmethod
     def _normalize_memberships(cls, value: frozenset[str]) -> frozenset[str]:
         return frozenset(name.strip().casefold() for name in value)
+
+
+class Listing(DomainModel):
+    """One product as a platform lists it in search results.
+
+    synthetic marks fixture data so it can never be mistaken for a real listing.
+    """
+
+    platform: str = Field(min_length=1)
+    listing_id: str = Field(min_length=1)
+    name: str = Field(min_length=1)
+    size_label: str | None = None
+    unit_price_paise: Paise
+    store: str | None = None  # the restaurant or store the item is sold by
+    available: bool = True
+    synthetic: bool = False
+
+    def to_item(self, quantity: int = 1) -> Item:
+        """Turn this listing into a priced line for a quote."""
+        return Item(
+            name=self.name,
+            size_label=self.size_label,
+            unit_price_paise=self.unit_price_paise,
+            quantity=quantity,
+        )
+
+
+class OrderLine(DomainModel):
+    """What the buyer wants priced on one platform: a listing and how many."""
+
+    listing_id: str = Field(min_length=1)
+    quantity: int = Field(default=1, ge=1)

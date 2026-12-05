@@ -104,3 +104,18 @@ print(format_inr(result.total_paise))  # ₹253.00
 - [ ] Step 9 API + UI
 - [ ] Step 10 Observability + eval dashboard
 - [ ] Step 11 Ship (Docker, diagram, demo)
+
+## Platform adapters (Step 2)
+
+Every platform sits behind one interface, `PlatformAdapter` (`search`, `get_quote`, `get_offers`), so the pricing engine and the later agent never know where data comes from.
+
+- **Fixture engine:** `FixtureAdapter` loads a JSON file validated by a Pydantic schema. The file must declare `"synthetic": true` and carry a note, or loading fails.
+- **Auto-discovery:** `discover_adapters()` scans the `bestcart.adapters` package. Adding a platform costs one JSON file in `data/fixtures/` and one three-line class. Toing was added this way with no other code changes.
+- **Contract tests:** `tests/test_adapter_contract.py` runs the same checks against every discovered adapter: search behaviour, quote correctness, error types, and offers consistency. A real adapter in Step 7 must pass the same suite.
+- **Platforms (all SYNTHETIC data):** Swiggy, Zomato, Zepto, Instamart, Toing. Brand and product names are real-world names used for realism. Every price, fee, offer and stock status is invented.
+- **Hard cases by design:** the same product named differently per platform, size inside or outside the name, look-alike non-matches (Magic Masala vs Classic, 500 ml vs 1 L, 4-pack vs single), different fee rules, expired offers and out-of-stock items.
+- **Golden tests:** landed-cost totals for fixed baskets, worked out by hand. One example: a single packet of chips costs Rs 54 on Zepto but Rs 85 on Zomato at the same sticker price, because fees dominate small baskets.
+
+**Measured:** 261 tests passing, 5 platforms discovered and contract-tested.
+
+**Limitations:** fees are one static snapshot per platform and do not scale with basket size. GST is not modelled in the fixtures. None of the data is real platform data.

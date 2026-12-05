@@ -1,0 +1,29 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC DATA. Product and brand names are real-world names used only for realism. Every price, fee, offer and stock status is invented for development and testing; none of it comes from Instamart. The fees describe one made-up snapshot with a zero platform fee.",
+  "platform": "Instamart",
+  "listings": [
+    {"listing_id": "imt-501", "name": "Wonka Nerds Ice Cream Cup 100ml", "unit_price_paise": 24500},
+    {"listing_id": "imt-502", "name": "Amul Vanilla Ice Cream 1 Ltr", "unit_price_paise": 27500},
+    {"listing_id": "imt-503", "name": "Amul Vanilla Ice Cream 500 ml", "unit_price_paise": 14900},
+    {"listing_id": "imt-504", "name": "Coca Cola Soft Drink (750 ml)", "unit_price_paise": 3800},
+    {"listing_id": "imt-505", "name": "Lays Classic Salted Chips (52 g)", "unit_price_paise": 2000},
+    {"listing_id": "imt-506", "name": "Lays Magic Masala Chips (52 g)", "unit_price_paise": 2000},
+    {"listing_id": "imt-507", "name": "Cadbury Dairy Milk Silk Chocolate 60 g", "unit_price_paise": 8300},
+    {"listing_id": "imt-508", "name": "Maggi Masala Noodles 70 g", "unit_price_paise": 1500},
+    {"listing_id": "imt-509", "name": "Maggi Masala Noodles 4 Pack 280 g", "unit_price_paise": 5500},
+    {"listing_id": "imt-510", "name": "Mother Dairy Toned Milk 500 ml", "unit_price_paise": 2800},
+    {"listing_id": "imt-511", "name": "Kwality Walls Cornetto Double Chocolate 120 ml", "unit_price_paise": 7800},
+    {"listing_id": "imt-512", "name": "Tropicana Orange Juice 1 L", "unit_price_paise": 12500, "available": false}
+  ],
+  "fees": [
+    {"kind": "delivery", "amount_paise": 3500, "free_above_paise": 19900},
+    {"kind": "platform", "amount_paise": 0}
+  ],
+  "offers": [
+    {"code": "IMART75", "kind": "coupon", "description": "Rs 75 off orders of Rs 349 or more", "flat_paise": 7500, "min_order_paise": 34900, "stackable": false, "valid_until": "2026-12-31"},
+    {"code": "SBI10", "kind": "bank", "description": "10% off up to Rs 75 with an SBI card on orders of Rs 299 or more", "bank": "sbi", "percent_bps": 1000, "max_discount_paise": 7500, "min_order_paise": 29900, "valid_until": "2026-12-31"},
+    {"code": "INSTAONE", "kind": "membership", "description": "Free delivery for Instamart One members on orders of Rs 99 or more", "waives_fees": ["delivery"], "min_order_paise": 9900, "valid_until": "2026-12-31"},
+    {"code": "SUMMER25", "kind": "coupon", "description": "Summer 25% off up to Rs 50 (expired)", "percent_bps": 2500, "max_discount_paise": 5000, "min_order_paise": 14900, "valid_until": "2026-10-31"}
+  ]
+}

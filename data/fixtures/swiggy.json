@@ -1,0 +1,31 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC DATA. Product and brand names are real-world names used only for realism. Every price, fee, offer, store and stock status is invented for development and testing; none of it comes from Swiggy. The fees describe one made-up snapshot.",
+  "platform": "Swiggy",
+  "listings": [
+    {"listing_id": "swg-001", "name": "Willy Wonka Nerds Ice Cream Tub", "size_label": "100 ml", "unit_price_paise": 24900, "store": "Creamstone"},
+    {"listing_id": "swg-002", "name": "Amul Vanilla Ice Cream Tub", "size_label": "1 L", "unit_price_paise": 28500, "store": "Daily Dairy Hub"},
+    {"listing_id": "swg-003", "name": "Amul Vanilla Ice Cream Tub", "size_label": "500 ml", "unit_price_paise": 15500, "store": "Daily Dairy Hub"},
+    {"listing_id": "swg-004", "name": "Coca-Cola Soft Drink", "size_label": "750 ml", "unit_price_paise": 4000, "store": "Corner Mart"},
+    {"listing_id": "swg-005", "name": "Lays Classic Salted Chips", "size_label": "52 g", "unit_price_paise": 2000, "store": "Corner Mart"},
+    {"listing_id": "swg-006", "name": "Lays Magic Masala Chips", "size_label": "52 g", "unit_price_paise": 2000, "store": "Corner Mart"},
+    {"listing_id": "swg-007", "name": "Cadbury Dairy Milk Silk Chocolate Bar", "size_label": "60 g", "unit_price_paise": 8500, "store": "Corner Mart"},
+    {"listing_id": "swg-008", "name": "Maggi 2-Minute Masala Noodles", "size_label": "70 g", "unit_price_paise": 1500, "store": "Corner Mart"},
+    {"listing_id": "swg-009", "name": "Maggi 2-Minute Masala Noodles Pack of 4", "size_label": "280 g", "unit_price_paise": 5600, "store": "Corner Mart"},
+    {"listing_id": "swg-010", "name": "Mother Dairy Toned Milk", "size_label": "500 ml", "unit_price_paise": 2800, "store": "Daily Dairy Hub"},
+    {"listing_id": "swg-011", "name": "Paneer Tikka Roll", "unit_price_paise": 17900, "store": "Roll Junction"},
+    {"listing_id": "swg-012", "name": "Classic Cheese Burger", "unit_price_paise": 15900, "store": "Burger Barn"},
+    {"listing_id": "swg-013", "name": "Choco Lava Cake", "unit_price_paise": 11900, "store": "Creamstone", "available": false}
+  ],
+  "fees": [
+    {"kind": "delivery", "amount_paise": 4900, "free_above_paise": 29900},
+    {"kind": "platform", "amount_paise": 500},
+    {"kind": "packaging", "amount_paise": 1000}
+  ],
+  "offers": [
+    {"code": "SAVE30", "kind": "coupon", "description": "30% off up to Rs 75 on orders of Rs 249 or more", "percent_bps": 3000, "max_discount_paise": 7500, "min_order_paise": 24900, "stackable": false, "valid_until": "2026-12-31"},
+    {"code": "HDFC10", "kind": "bank", "description": "10% off up to Rs 100 with an HDFC card on orders of Rs 399 or more", "bank": "hdfc", "percent_bps": 1000, "max_discount_paise": 10000, "min_order_paise": 39900, "valid_until": "2026-12-31"},
+    {"code": "SWIGGYONE", "kind": "membership", "description": "Free delivery for Swiggy One members on orders of Rs 149 or more", "waives_fees": ["delivery"], "min_order_paise": 14900, "valid_until": "2026-12-31"},
+    {"code": "FEST20", "kind": "coupon", "description": "Festive 20% off up to Rs 50 (expired)", "percent_bps": 2000, "max_discount_paise": 5000, "min_order_paise": 19900, "valid_until": "2026-11-30"}
+  ]
+}

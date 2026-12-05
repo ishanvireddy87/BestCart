@@ -1,0 +1,27 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC DATA. Product and brand names are real-world names used only for realism. Every price, fee, offer, store and stock status is invented for development and testing; none of it comes from Toing. The fees describe one made-up snapshot.",
+  "platform": "Toing",
+  "listings": [
+    {"listing_id": "tng-001", "name": "Willy Wonka Nerds Ice Cream Cup", "size_label": "100 ml", "unit_price_paise": 24200, "store": "Frosty Corner"},
+    {"listing_id": "tng-002", "name": "Amul Vanilla Ice Cream Tub", "size_label": "1 L", "unit_price_paise": 27800, "store": "Frosty Corner"},
+    {"listing_id": "tng-003", "name": "Amul Vanilla Ice Cream Tub", "size_label": "500 ml", "unit_price_paise": 15000, "store": "Frosty Corner"},
+    {"listing_id": "tng-004", "name": "Coca-Cola Soft Drink", "size_label": "750 ml", "unit_price_paise": 3900, "store": "Toing Mart"},
+    {"listing_id": "tng-005", "name": "Lays Classic Salted Chips", "size_label": "52 g", "unit_price_paise": 2000, "store": "Toing Mart"},
+    {"listing_id": "tng-006", "name": "Lays Magic Masala Chips", "size_label": "52 g", "unit_price_paise": 2000, "store": "Toing Mart"},
+    {"listing_id": "tng-007", "name": "Cadbury Dairy Milk Silk Chocolate", "size_label": "60 g", "unit_price_paise": 8400, "store": "Toing Mart"},
+    {"listing_id": "tng-008", "name": "Maggi Masala Noodles", "size_label": "70 g", "unit_price_paise": 1500, "store": "Toing Mart"},
+    {"listing_id": "tng-009", "name": "Maggi Masala Noodles 4 Pack", "size_label": "280 g", "unit_price_paise": 5500, "store": "Toing Mart"},
+    {"listing_id": "tng-010", "name": "Mother Dairy Toned Milk", "size_label": "500 ml", "unit_price_paise": 2900, "store": "Toing Mart"},
+    {"listing_id": "tng-011", "name": "Mango Sorbet", "size_label": "100 ml", "unit_price_paise": 17900, "store": "Frosty Corner", "available": false}
+  ],
+  "fees": [
+    {"kind": "delivery", "amount_paise": 2500, "free_above_paise": 24900},
+    {"kind": "platform", "amount_paise": 300}
+  ],
+  "offers": [
+    {"code": "TOING50", "kind": "coupon", "description": "Rs 50 off orders of Rs 299 or more", "flat_paise": 5000, "min_order_paise": 29900, "stackable": false, "valid_until": "2026-12-31"},
+    {"code": "KOTAK10", "kind": "bank", "description": "10% off up to Rs 60 with a Kotak card on orders of Rs 249 or more", "bank": "kotak", "percent_bps": 1000, "max_discount_paise": 6000, "min_order_paise": 24900, "valid_until": "2026-12-31"},
+    {"code": "TOINGCLUB", "kind": "membership", "description": "Free delivery for Club members", "waives_fees": ["delivery"], "valid_until": "2026-12-31"}
+  ]
+}

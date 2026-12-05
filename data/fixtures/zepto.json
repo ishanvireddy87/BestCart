@@ -1,0 +1,29 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC DATA. Product and brand names are real-world names used only for realism. Every price, fee, offer and stock status is invented for development and testing; none of it comes from Zepto. The fees describe one made-up snapshot.",
+  "platform": "Zepto",
+  "listings": [
+    {"listing_id": "zpt-a01", "name": "Willy Wonka Nerds Gelato Cup", "size_label": "100 ml", "unit_price_paise": 23900},
+    {"listing_id": "zpt-a02", "name": "Amul Vanilla Ice Cream", "size_label": "1 L", "unit_price_paise": 27000},
+    {"listing_id": "zpt-a03", "name": "Amul Vanilla Ice Cream", "size_label": "500 ml", "unit_price_paise": 14500},
+    {"listing_id": "zpt-a04", "name": "Coca-Cola Original Taste Soft Drink", "size_label": "750 ml", "unit_price_paise": 3800},
+    {"listing_id": "zpt-a05", "name": "Lay's Classic Salted Potato Chips", "size_label": "52 g", "unit_price_paise": 2000},
+    {"listing_id": "zpt-a06", "name": "Lay's Magic Masala Potato Chips", "size_label": "52 g", "unit_price_paise": 2000},
+    {"listing_id": "zpt-a07", "name": "Cadbury Dairy Milk Silk", "size_label": "60 g", "unit_price_paise": 8200},
+    {"listing_id": "zpt-a08", "name": "Maggi 2-Minute Masala Noodles", "size_label": "70 g", "unit_price_paise": 1400},
+    {"listing_id": "zpt-a09", "name": "Maggi 2-Minute Masala Noodles (Pack of 4)", "size_label": "280 g", "unit_price_paise": 5400},
+    {"listing_id": "zpt-a10", "name": "Mother Dairy Toned Milk", "size_label": "500 ml", "unit_price_paise": 2900},
+    {"listing_id": "zpt-a11", "name": "Kwality Wall's Cornetto Double Chocolate", "size_label": "120 ml", "unit_price_paise": 7500},
+    {"listing_id": "zpt-a12", "name": "Britannia Good Day Cashew Cookies", "size_label": "75 g", "unit_price_paise": 3500},
+    {"listing_id": "zpt-a13", "name": "Real Fruit Power Mixed Fruit Juice", "size_label": "1 L", "unit_price_paise": 11000, "available": false}
+  ],
+  "fees": [
+    {"kind": "delivery", "amount_paise": 3000, "free_above_paise": 19900},
+    {"kind": "platform", "amount_paise": 400}
+  ],
+  "offers": [
+    {"code": "ZEPTO20", "kind": "coupon", "description": "20% off up to Rs 60 on orders of Rs 199 or more", "percent_bps": 2000, "max_discount_paise": 6000, "min_order_paise": 19900, "stackable": false, "valid_until": "2026-12-31"},
+    {"code": "AXIS10", "kind": "bank", "description": "10% off up to Rs 50 with an Axis card on orders of Rs 299 or more", "bank": "axis", "percent_bps": 1000, "max_discount_paise": 5000, "min_order_paise": 29900, "valid_until": "2026-12-31"},
+    {"code": "ZEPTOPASS", "kind": "membership", "description": "Free delivery and no platform fee for Pass members on orders of Rs 99 or more", "waives_fees": ["delivery", "platform"], "min_order_paise": 9900, "valid_until": "2026-12-31"}
+  ]
+}
