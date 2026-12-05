@@ -119,3 +119,46 @@ Every platform sits behind one interface, `PlatformAdapter` (`search`, `get_quot
 **Measured:** 261 tests passing, 5 platforms discovered and contract-tested.
 
 **Limitations:** fees are one static snapshot per platform and do not scale with basket size. GST is not modelled in the fixtures. None of the data is real platform data.
+
+## Product matching baselines (Step 3)
+
+Deciding that two differently-named listings are the same product.
+
+- **Attribute extractor** (`matching/attributes.py`): brand (11-brand lexicon), size normalised to integer ml or g, and pack count. Missing values are `None`, never guessed.
+- **Labeled pairs** (`data/matching/`): hand-written SYNTHETIC ground truth over the five invented catalogs, expanded into 300+ pairs (positives, hard look-alike negatives, sampled easy negatives). The split is **by product family**, so no family appears in both train and test.
+- **Matchers:** Jaccard token similarity, the same with attribute rules as a veto, MiniLM-L6 embeddings (CPU), and MiniLM with the rules. Every matcher's threshold is tuned on the train split only; a test checks that flipping the test labels cannot change it.
+- **Retrieval:** Chroma index of listing vectors, queried for the same product on other platforms.
+
+Reproduce: `python evals\match_eval.py` and `python evals\embed_eval.py`. Results are saved in `evals/results/`.
+
+### Pair classification (match / no match)
+
+| matcher | split | threshold | precision | recall | F1 |
+|---|---|---|---|---|---|
+| string_only | train | 0.625 | 0.957 | 0.833 | 0.891 |
+| string_only | test | 0.625 | 1.000 | 0.891 | 0.943 |
+| string_plus_rules | train | 0.400 | 1.000 | 1.000 | 1.000 |
+| string_plus_rules | test | 0.400 | 0.793 | 1.000 | 0.885 |
+| minilm | train | 0.765 | 0.800 | 0.889 | 0.842 |
+| minilm | test | 0.765 | 0.657 | 1.000 | 0.793 |
+| minilm_plus_rules | train | 0.671 | 1.000 | 1.000 | 1.000 |
+| minilm_plus_rules | test | 0.671 | 0.807 | 1.000 | 0.893 |
+
+### Top-k retrieval (query = a listing, target = same product on another platform)
+
+| retriever | query split | queries | hit@1 | hit@3 | hit@5 | MRR@5 |
+|---|---|---|---|---|---|---|
+| token_jaccard | train | 33 | 0.970 | 0.970 | 1.000 | 0.976 |
+| token_jaccard | test | 24 | 1.000 | 1.000 | 1.000 | 1.000 |
+| minilm_chroma | train | 33 | 0.970 | 1.000 | 1.000 | 0.980 |
+| minilm_chroma | test | 24 | 1.000 | 1.000 | 1.000 | 1.000 |
+
+### What this shows
+
+- Pretrained MiniLM, used as is, did not beat the plain string baseline on held-out families. It finds every true match but cannot separate look-alikes such as a single pack from a 4-pack.
+- The attribute rules help the embedding matcher and hurt the string matcher. The remaining errors are flavour variants (Lay's Classic vs Magic Masala), which no current matcher can read.
+- Retrieval is saturated at this catalog size, so verification, not candidate search, is the bottleneck. Step 4 targets it.
+
+### Limitations
+
+The data is synthetic and was written by the author, the test split has about 130 pairs and a single flavour family drives most errors, so the numbers show the pipeline's behaviour, not real-world accuracy. Train scores of 1.000 for the rule-based matchers reflect that the training families contain only size-based traps.

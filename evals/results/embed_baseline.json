@@ -1,0 +1,134 @@
+{
+  "pairs": [
+    {
+      "matcher": "string_only",
+      "threshold": 0.625,
+      "train": {
+        "tp": 45,
+        "fp": 2,
+        "fn": 9,
+        "tn": 180,
+        "precision": 0.9574,
+        "recall": 0.8333,
+        "f1": 0.8911,
+        "accuracy": 0.9534
+      },
+      "test": {
+        "tp": 41,
+        "fp": 0,
+        "fn": 5,
+        "tn": 85,
+        "precision": 1.0,
+        "recall": 0.8913,
+        "f1": 0.9425,
+        "accuracy": 0.9618
+      }
+    },
+    {
+      "matcher": "string_plus_rules",
+      "threshold": 0.4,
+      "train": {
+        "tp": 54,
+        "fp": 0,
+        "fn": 0,
+        "tn": 182,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0
+      },
+      "test": {
+        "tp": 46,
+        "fp": 12,
+        "fn": 0,
+        "tn": 73,
+        "precision": 0.7931,
+        "recall": 1.0,
+        "f1": 0.8846,
+        "accuracy": 0.9084
+      }
+    },
+    {
+      "matcher": "minilm",
+      "threshold": 0.7648334544625679,
+      "train": {
+        "tp": 48,
+        "fp": 12,
+        "fn": 6,
+        "tn": 170,
+        "precision": 0.8,
+        "recall": 0.8889,
+        "f1": 0.8421,
+        "accuracy": 0.9237
+      },
+      "test": {
+        "tp": 46,
+        "fp": 24,
+        "fn": 0,
+        "tn": 61,
+        "precision": 0.6571,
+        "recall": 1.0,
+        "f1": 0.7931,
+        "accuracy": 0.8168
+      }
+    },
+    {
+      "matcher": "minilm_plus_rules",
+      "threshold": 0.6708411045577436,
+      "train": {
+        "tp": 54,
+        "fp": 0,
+        "fn": 0,
+        "tn": 182,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0
+      },
+      "test": {
+        "tp": 46,
+        "fp": 11,
+        "fn": 0,
+        "tn": 74,
+        "precision": 0.807,
+        "recall": 1.0,
+        "f1": 0.8932,
+        "accuracy": 0.916
+      }
+    }
+  ],
+  "retrieval": {
+    "token_jaccard": {
+      "train": {
+        "queries": 33,
+        "hit_at_1": 0.9696969696969697,
+        "hit_at_3": 0.9696969696969697,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 0.9757575757575758
+      },
+      "test": {
+        "queries": 24,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 1.0
+      }
+    },
+    "minilm_chroma": {
+      "train": {
+        "queries": 33,
+        "hit_at_1": 0.9696969696969697,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 0.9797979797979797
+      },
+      "test": {
+        "queries": 24,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr_at_5": 1.0
+      }
+    }
+  }
+}
