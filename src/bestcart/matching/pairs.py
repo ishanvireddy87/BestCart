@@ -87,7 +87,7 @@ def load_catalog() -> dict[str, Listing]:
     }
 
 
-def _pair(kind: Kind, split: Split, left: Listing, right: Listing) -> Pair:
+def make_pair(kind: Kind, split: Split, left: Listing, right: Listing) -> Pair:
     return Pair(
         pair_id=f"{left.listing_id}__{right.listing_id}",
         label=int(kind == "positive"),
@@ -132,12 +132,12 @@ def build_pairs(products: ProductsFile, catalog: dict[str, Listing]) -> list[Pai
         else:
             easy_pool[label_a.split].append((a, b))
             continue
-        pairs.append(_pair(kind, label_a.split, catalog[a], catalog[b]))
+        pairs.append(make_pair(kind, label_a.split, catalog[a], catalog[b]))
 
     rng = random.Random(SEED)
     for split, count in EASY_PER_SPLIT.items():
         for a, b in rng.sample(easy_pool[split], count):
-            pairs.append(_pair("easy_negative", info[a][1].split, catalog[a], catalog[b]))
+            pairs.append(make_pair("easy_negative", info[a][1].split, catalog[a], catalog[b]))
 
     pairs.sort(key=lambda pair: (pair.split, pair.kind, pair.pair_id))
     return pairs

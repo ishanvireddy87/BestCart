@@ -1,0 +1,278 @@
+[
+  {
+    "matcher": "string_only",
+    "pooled": {
+      "tp": 87,
+      "fp": 6,
+      "fn": 13,
+      "tn": 412,
+      "precision": 0.9355,
+      "recall": 0.87,
+      "f1": 0.9016,
+      "accuracy": 0.9633
+    },
+    "macro_f1": 0.9091,
+    "folds": [
+      {
+        "fold": 0,
+        "families": [
+          "ice-cream",
+          "milk"
+        ],
+        "threshold": 0.5555555555555556,
+        "tp": 34,
+        "fp": 6,
+        "fn": 8,
+        "tn": 182,
+        "precision": 0.85,
+        "recall": 0.8095,
+        "f1": 0.8293,
+        "accuracy": 0.9391
+      },
+      {
+        "fold": 1,
+        "families": [
+          "chips",
+          "soft-drink",
+          "burgers",
+          "cookies"
+        ],
+        "threshold": 0.5714285714285714,
+        "tp": 31,
+        "fp": 0,
+        "fn": 0,
+        "tn": 98,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0
+      },
+      {
+        "fold": 2,
+        "families": [
+          "noodles",
+          "chocolate",
+          "rolls",
+          "dessert",
+          "juice"
+        ],
+        "threshold": 0.625,
+        "tp": 22,
+        "fp": 0,
+        "fn": 5,
+        "tn": 132,
+        "precision": 1.0,
+        "recall": 0.8148,
+        "f1": 0.898,
+        "accuracy": 0.9686
+      }
+    ]
+  },
+  {
+    "matcher": "string_plus_rules",
+    "pooled": {
+      "tp": 90,
+      "fp": 12,
+      "fn": 10,
+      "tn": 406,
+      "precision": 0.8824,
+      "recall": 0.9,
+      "f1": 0.8911,
+      "accuracy": 0.9575
+    },
+    "macro_f1": 0.898,
+    "folds": [
+      {
+        "fold": 0,
+        "families": [
+          "ice-cream",
+          "milk"
+        ],
+        "threshold": 0.5555555555555556,
+        "tp": 34,
+        "fp": 0,
+        "fn": 8,
+        "tn": 188,
+        "precision": 1.0,
+        "recall": 0.8095,
+        "f1": 0.8947,
+        "accuracy": 0.9652
+      },
+      {
+        "fold": 1,
+        "families": [
+          "chips",
+          "soft-drink",
+          "burgers",
+          "cookies"
+        ],
+        "threshold": 0.4,
+        "tp": 31,
+        "fp": 12,
+        "fn": 0,
+        "tn": 86,
+        "precision": 0.7209,
+        "recall": 1.0,
+        "f1": 0.8378,
+        "accuracy": 0.907
+      },
+      {
+        "fold": 2,
+        "families": [
+          "noodles",
+          "chocolate",
+          "rolls",
+          "dessert",
+          "juice"
+        ],
+        "threshold": 0.5555555555555556,
+        "tp": 25,
+        "fp": 0,
+        "fn": 2,
+        "tn": 132,
+        "precision": 1.0,
+        "recall": 0.9259,
+        "f1": 0.9615,
+        "accuracy": 0.9874
+      }
+    ]
+  },
+  {
+    "matcher": "minilm",
+    "pooled": {
+      "tp": 77,
+      "fp": 28,
+      "fn": 23,
+      "tn": 390,
+      "precision": 0.7333,
+      "recall": 0.77,
+      "f1": 0.7512,
+      "accuracy": 0.9015
+    },
+    "macro_f1": 0.7631,
+    "folds": [
+      {
+        "fold": 0,
+        "families": [
+          "ice-cream",
+          "milk"
+        ],
+        "threshold": 0.8709134772512664,
+        "tp": 25,
+        "fp": 4,
+        "fn": 17,
+        "tn": 184,
+        "precision": 0.8621,
+        "recall": 0.5952,
+        "f1": 0.7042,
+        "accuracy": 0.9087
+      },
+      {
+        "fold": 1,
+        "families": [
+          "chips",
+          "soft-drink",
+          "burgers",
+          "cookies"
+        ],
+        "threshold": 0.8709134772512664,
+        "tp": 25,
+        "fp": 0,
+        "fn": 6,
+        "tn": 98,
+        "precision": 1.0,
+        "recall": 0.8065,
+        "f1": 0.8929,
+        "accuracy": 0.9535
+      },
+      {
+        "fold": 2,
+        "families": [
+          "noodles",
+          "chocolate",
+          "rolls",
+          "dessert",
+          "juice"
+        ],
+        "threshold": 0.7648334544625679,
+        "tp": 27,
+        "fp": 24,
+        "fn": 0,
+        "tn": 108,
+        "precision": 0.5294,
+        "recall": 1.0,
+        "f1": 0.6923,
+        "accuracy": 0.8491
+      }
+    ]
+  },
+  {
+    "matcher": "minilm_plus_rules",
+    "pooled": {
+      "tp": 95,
+      "fp": 11,
+      "fn": 5,
+      "tn": 407,
+      "precision": 0.8962,
+      "recall": 0.95,
+      "f1": 0.9223,
+      "accuracy": 0.9691
+    },
+    "macro_f1": 0.9287,
+    "folds": [
+      {
+        "fold": 0,
+        "families": [
+          "ice-cream",
+          "milk"
+        ],
+        "threshold": 0.7648334544625679,
+        "tp": 37,
+        "fp": 0,
+        "fn": 5,
+        "tn": 188,
+        "precision": 1.0,
+        "recall": 0.881,
+        "f1": 0.9367,
+        "accuracy": 0.9783
+      },
+      {
+        "fold": 1,
+        "families": [
+          "chips",
+          "soft-drink",
+          "burgers",
+          "cookies"
+        ],
+        "threshold": 0.6708411045577436,
+        "tp": 31,
+        "fp": 11,
+        "fn": 0,
+        "tn": 87,
+        "precision": 0.7381,
+        "recall": 1.0,
+        "f1": 0.8493,
+        "accuracy": 0.9147
+      },
+      {
+        "fold": 2,
+        "families": [
+          "noodles",
+          "chocolate",
+          "rolls",
+          "dessert",
+          "juice"
+        ],
+        "threshold": 0.7648334544625679,
+        "tp": 27,
+        "fp": 0,
+        "fn": 0,
+        "tn": 132,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0
+      }
+    ]
+  }
+]

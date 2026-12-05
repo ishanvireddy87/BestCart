@@ -1,0 +1,9 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC EXPERIMENT DESIGN. Product families grouped into 3 cross-validation folds. A fold is held out whole, so no family is ever in both train and test. Each fold holds one family that has hard negatives (ice-cream, chips, noodles).",
+  "folds": [
+    ["ice-cream", "milk"],
+    ["chips", "soft-drink", "burgers", "cookies"],
+    ["noodles", "chocolate", "rolls", "dessert", "juice"]
+  ]
+}
