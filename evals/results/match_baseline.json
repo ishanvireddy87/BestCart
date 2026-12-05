@@ -1,0 +1,50 @@
+[
+  {
+    "matcher": "string_only",
+    "threshold": 0.625,
+    "train": {
+      "tp": 45,
+      "fp": 2,
+      "fn": 9,
+      "tn": 180,
+      "precision": 0.9574,
+      "recall": 0.8333,
+      "f1": 0.8911,
+      "accuracy": 0.9534
+    },
+    "test": {
+      "tp": 41,
+      "fp": 0,
+      "fn": 5,
+      "tn": 85,
+      "precision": 1.0,
+      "recall": 0.8913,
+      "f1": 0.9425,
+      "accuracy": 0.9618
+    }
+  },
+  {
+    "matcher": "string_plus_rules",
+    "threshold": 0.4,
+    "train": {
+      "tp": 54,
+      "fp": 0,
+      "fn": 0,
+      "tn": 182,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "accuracy": 1.0
+    },
+    "test": {
+      "tp": 46,
+      "fp": 12,
+      "fn": 0,
+      "tn": 73,
+      "precision": 0.7931,
+      "recall": 1.0,
+      "f1": 0.8846,
+      "accuracy": 0.9084
+    }
+  }
+]
