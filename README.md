@@ -162,3 +162,72 @@ Reproduce: `python evals\match_eval.py` and `python evals\embed_eval.py`. Result
 ### Limitations
 
 The data is synthetic and was written by the author, the test split has about 130 pairs and a single flavour family drives most errors, so the numbers show the pipeline's behaviour, not real-world accuracy. Train scores of 1.000 for the rule-based matchers reflect that the training families contain only size-based traps.
+
+## Fine-tuning and evaluation (Step 4)
+
+Does fine-tuning a sentence-embedding model on this project's own pairs improve product matching? On this data, **no**, and the evaluation shows why.
+
+- **PyTorch training loop** (`matching/train.py`): MiniLM-L6 with mean pooling, trained with AdamW using a contrastive loss or a triplet loss on cosine distance. Hard negatives (look-alikes) are always included and easy negatives are resampled each epoch. A parity test checks that the PyTorch wrapper reproduces the sentence-transformers embeddings.
+- **No leakage by construction:** the 11 product families are grouped into 3 folds and a fold is held out whole. For each held-out fold, a matcher is trained on one remaining fold, its match threshold is tuned on the other, and it is tested on the held-out fold, both ways round. Tests enforce that train, calibration and test never share a family. An earlier run that tuned the threshold on the training pairs gave misleadingly low recall for the fine-tuned model, because the model memorises those pairs; that is why calibration uses a separate fold.
+- **Tracking:** every run is logged to MLflow (parameters, per-epoch loss, test metrics). View with `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
+- **Metrics:** precision, recall and F1 at the calibrated threshold, plus ROC-AUC and average precision, which need no threshold.
+
+Reproduce (needs the `ml` and `track` extras): `python evals\finetune_cv.py` and `python evals\error_analysis.py`. Results are saved in `evals/results/`.
+
+### Results (macro average over the 3 held-out folds)
+
+| matcher | precision | recall | F1 | ROC-AUC | AP |
+|---|---|---|---|---|---|
+| string_only | 0.966 | 0.871 | 0.914 | 0.995 | 0.977 |
+| string_plus_rules | 0.907 | 0.926 | 0.905 | 1.000 | 1.000 |
+| minilm | 0.787 | 0.791 | 0.739 | 0.987 | 0.948 |
+| minilm_plus_rules | 0.956 | 0.899 | 0.917 | 0.999 | 0.998 |
+| finetuned_contrastive | 0.819 | 0.795 | 0.765 | 0.987 | 0.944 |
+| finetuned_contrastive_plus_rules | 0.935 | 0.832 | 0.858 | 0.999 | 0.998 |
+| finetuned_triplet | 0.808 | 0.789 | 0.754 | 0.982 | 0.929 |
+| finetuned_triplet_plus_rules | 0.941 | 0.821 | 0.852 | 0.997 | 0.991 |
+
+`+rules` adds the attribute veto from Step 3 (brand, size, pack count). Thresholds are tuned on a single calibration fold, so these numbers are not comparable with the Step 3 tables; compare rows within this table only.
+
+### What this shows
+
+1. **Fine-tuning did not beat the pretrained model.** Its ROC-AUC and AP are the same or slightly lower, and with the rules it is clearly worse on F1. Training loss falls to near zero within a few epochs, so it memorises the small training set. This is a result on a handful of synthetic products per fold, not proof that fine-tuning cannot help with more data. An earlier single-fold run, trained on two folds, showed an AP gain that did not replicate when training on one fold, so the effect of less training data cannot be separated from noise.
+2. **Rules plus a plain string score already rank perfectly.** `string_plus_rules` reaches ROC-AUC and AP of 1.000 on every held-out fold. The diagnostic below shows the best possible F1 on each fold is 1.000; the F1 in the table is lower because a threshold calibrated on other families does not transfer.
+3. **What still goes wrong.** Easy non-matches are never confused. The errors are missed matches caused by naming variants of the same product (for example "Wonka Nerds Gelato 100ml" vs "Willy Wonka Nerds Ice Cream Cup", or "Maggi Masala Instant Noodles 70gm" vs "Maggi 2-Minute Masala Noodles"), and false matches on look-alikes such as Lay's Classic vs Magic Masala, which the attribute rules cannot see.
+4. **Implication for the agent.** A single global threshold is the weak link, not the embedding model. The agent will pick the best candidate per platform and only needs a cutoff for "not sold here"; a per-query best-candidate-with-margin rule avoids threshold transfer and will be evaluated in the orchestration step. A cheap candidate improvement is to feed the extractor's normalised size and unit into the string score.
+
+### Error analysis
+
+#### Calibrated F1 vs the best F1 any threshold could reach (diagnostic)
+
+| matcher | held-out families | calibrated F1 | best-possible F1 (uses test labels) |
+|---|---|---|---|
+| string_only | ice-cream+milk | 0.843 | 0.857 |
+| string_only | chips+soft-drink+burgers+cookies | 1.000 | 1.000 |
+| string_only | noodles+chocolate+rolls+dessert+juice | 0.898 | 0.962 |
+| string_plus_rules | ice-cream+milk | 0.928 | 1.000 |
+| string_plus_rules | chips+soft-drink+burgers+cookies | 0.838 | 1.000 |
+| string_plus_rules | noodles+chocolate+rolls+dessert+juice | 0.949 | 1.000 |
+| minilm | ice-cream+milk | 0.719 | 0.828 |
+| minilm | chips+soft-drink+burgers+cookies | 0.806 | 0.984 |
+| minilm | noodles+chocolate+rolls+dessert+juice | 0.692 | 0.923 |
+| minilm_plus_rules | ice-cream+milk | 0.860 | 1.000 |
+| minilm_plus_rules | chips+soft-drink+burgers+cookies | 0.890 | 0.984 |
+| minilm_plus_rules | noodles+chocolate+rolls+dessert+juice | 1.000 | 1.000 |
+
+#### Errors by kind
+
+Summed over the 3 held-out folds and averaged over the 2 calibrations. Pairs: 100 matches, 157 hard non-matches, 261 easy non-matches.
+
+| matcher | missed matches | false matches on hard negatives | on easy negatives |
+|---|---|---|---|
+| string_only | 13.5 of 100 | 4.0 of 157 | 0.0 of 261 |
+| string_plus_rules | 8.0 of 100 | 12.0 of 157 | 0.0 of 261 |
+| minilm | 23.0 of 100 | 31.0 of 157 | 0.0 of 261 |
+| minilm_plus_rules | 12.0 of 100 | 5.5 of 157 | 0.0 of 261 |
+
+The best-possible F1 column picks the threshold using the test fold's own labels, so it is a diagnostic, not a result.
+
+### Limitations
+
+The data and the labels are synthetic and written by the author (treating "gelato" and "ice cream" as the same product is a judgement call), there are 19 products in 3 folds, and the fine-tuned models train on a third of the data in this protocol. No hyperparameters were tuned. Treat these results as a demonstration of the evaluation method more than a statement about real-world accuracy.
