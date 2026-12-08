@@ -231,3 +231,57 @@ The best-possible F1 column picks the threshold using the test fold's own labels
 ### Limitations
 
 The data and the labels are synthetic and written by the author (treating "gelato" and "ice cream" as the same product is a judgement call), there are 19 products in 3 folds, and the fine-tuned models train on a third of the data in this protocol. No hyperparameters were tuned. Treat these results as a demonstration of the evaluation method more than a statement about real-world accuracy.
+
+## Step 5: Offers from free text (retrieval, extraction, eligibility)
+
+Offers arrive as terms-and-conditions text. This step turns text into correct discounts without letting a language model touch the arithmetic:
+
+```text
+offer text -> (platform filter, dense retrieval) -> extract_offer -> Offer -> pricing engine -> landed cost
+```
+
+Retrieval narrows candidates, a deterministic extractor reads structured terms, and the Step 1 engine decides eligibility and totals.
+
+**All data in this step is SYNTHETIC**: 198 offer documents (`data/offers/corpus.jsonl`, 18 from the fixture platforms plus a seeded generator) and 150 shopper queries (`data/offers/queries.jsonl`, 75 dev / 75 test). Query relevance is not hand-labelled: a document is relevant when `ineligibility_reason()` says that shopper is eligible (about 8 of 198 documents per query on average; tests re-derive the rules independently).
+
+### Retrieval (test split, 75 queries)
+
+| ranker | R@10 | R@20 | MRR | nDCG@10 |
+|---|---|---|---|---|
+| random (all docs) | 0.040 | 0.086 | 0.113 | 0.037 |
+| BM25 (own implementation) | 0.099 | 0.155 | 0.301 | 0.104 |
+| dense MiniLM | 0.264 | 0.472 | 0.572 | 0.282 |
+
+Ablation with a platform metadata filter (RRF parameters tuned on dev only):
+
+| pipeline | R@10 | R@20 | MRR | nDCG@10 |
+|---|---|---|---|---|
+| random + platform (floor) | 0.253 | 0.515 | 0.435 | 0.255 |
+| BM25 + platform | 0.206 | 0.492 | 0.440 | 0.199 |
+| dense + platform | 0.286 | 0.554 | 0.581 | 0.305 |
+| hybrid (RRF), no filter | 0.245 | 0.409 | 0.544 | 0.251 |
+| hybrid (RRF) + platform | 0.285 | 0.501 | 0.591 | 0.296 |
+| hybrid + platform + cross-encoder rerank | 0.274 | 0.501 | 0.556 | 0.277 |
+
+**Findings (negative results included):** the platform filter does most of the work. Dense retrieval is the only model that clearly beats the within-platform random floor. BM25 fusion did not beat dense alone, even on dev where it was tuned, and the general-purpose cross-encoder made results worse. Gaps of a few hundredths in nDCG are within noise at 75 queries; no confidence intervals were computed. Whether an offer applies depends on dates, minimum order and card held, which text similarity cannot judge, so eligibility is left to the deterministic engine.
+
+### Extraction
+
+A rule-based extractor (`offers/extract.py`) reads code, kind, percent, flat amount, cap, minimum order, validity dates, bank, first-order-only, stackability and fee waivers from four money and four date formats. Field-level accuracy is 1.000 on the corpus and on four stress variants (tight currency spacing, UPPERCASE, doubled spaces, appended distractor sentences). **Caveat:** the same author wrote the generator and the extractor, so this measures robustness to phrasings I thought of, not to real offer text. Known gap: negation and exceptions ("free delivery is not applicable on this offer") are not handled.
+
+### End to end
+
+Extracted offers are placed in a `PlatformQuote` with standard fees and priced by `landed_cost`; totals, fee totals and discount totals equal the ground-truth offers' in all 150 situations (tests). Negative controls (dropping the discount cap, ignoring the minimum order, failing on membership offers) each produce mismatches, so the test can fail.
+
+Reproduce:
+
+```powershell
+python -m bestcart.offers.corpus
+python -m bestcart.offers.queries
+python evals\offers_baselines.py
+python evals\offers_ablation.py
+python evals\offers_extraction.py
+python evals\offers_end_to_end.py
+```
+
+Limitations: synthetic corpus and templated queries; one author for data and extractor; no confidence intervals; real offer text (Step 7 screenshots) is the open test.
