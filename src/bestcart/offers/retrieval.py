@@ -15,6 +15,8 @@ from bestcart.offers.corpus import OfferDoc
 
 Ranker = Callable[[str], list[str]]
 Encoder = Callable[[list[str]], np.ndarray]
+PlatformRanker = Callable[[str, str], list[str]]  # (query text, platform) -> ids
+PairScorer = Callable[[str, list[str]], Sequence[float]]  # (query, texts) -> scores
 
 _TOKEN = re.compile(r"[a-z0-9]+")
 
@@ -97,3 +99,18 @@ def random_ranker(docs: Sequence[OfferDoc], seed: int = 0) -> Ranker:
         return shuffled
 
     return rank
+
+
+def with_platform_filter(ranker: Ranker, docs: Sequence[OfferDoc]) -> PlatformRanker:
+    """Keep only the requested platform's documents, in the base ranker's order."""
+    platform_of = {doc.doc_id: doc.platform for doc in docs}
+
+    def rank(text: str, platform: str) -> list[str]:
+        return [doc_id for doc_id in ranker(text) if platform_of[doc_id] == platform]
+
+    return rank
+
+
+def ignore_platform(ranker: Ranker) -> PlatformRanker:
+    """Adapt a text-only ranker to the platform-aware signature (no filtering)."""
+    return lambda text, platform: ranker(text)

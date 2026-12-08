@@ -1,7 +1,7 @@
 """Ranking metrics for offer retrieval, with binary relevance."""
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 from bestcart.models import DomainModel
 from bestcart.offers.queries import Query
@@ -42,10 +42,14 @@ class Metrics(DomainModel):
     ndcg_at_10: float
 
 
-def evaluate(ranker: Ranker, queries: Sequence[Query]) -> Metrics:
+QueryRanker = Callable[[Query], list[str]]
+
+
+def evaluate_queries(rank: QueryRanker, queries: Sequence[Query]) -> Metrics:
+    """Average the metrics over queries; the ranker sees the whole query (text, platform)."""
     r10 = r20 = rr = ndcg = 0.0
     for query in queries:
-        ranked = ranker(query.text)
+        ranked = rank(query)
         relevant = set(query.relevant)
         r10 += recall_at_k(ranked, relevant, 10)
         r20 += recall_at_k(ranked, relevant, 20)
@@ -53,3 +57,8 @@ def evaluate(ranker: Ranker, queries: Sequence[Query]) -> Metrics:
         ndcg += ndcg_at_k(ranked, relevant, 10)
     n = len(queries)
     return Metrics(n=n, recall_at_10=r10 / n, recall_at_20=r20 / n, mrr=rr / n, ndcg_at_10=ndcg / n)
+
+
+def evaluate(ranker: Ranker, queries: Sequence[Query]) -> Metrics:
+    """Evaluate a text-only ranker."""
+    return evaluate_queries(lambda query: ranker(query.text), queries)
