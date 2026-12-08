@@ -241,3 +241,8 @@ def landed_cost(quote: PlatformQuote, cart: Cart) -> CostBreakdown:
         discount_lines=outcome.discounts,
         skipped_offers=outcome.skipped,
     )
+
+
+def ineligibility_reason(offer: Offer, quote: PlatformQuote, cart: Cart) -> str | None:
+    """Why the offer cannot apply to this buyer, or None if they are eligible."""
+    return _ineligible_reason(offer, quote, cart)

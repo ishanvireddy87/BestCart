@@ -9,7 +9,7 @@ description = "Price-comparison agent for Indian food-delivery and quick-commerc
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-dependencies = ["pydantic>=2.7,<3", "chromadb>=0.5,<2"]
+dependencies = ["pydantic>=2.7,<3", "chromadb>=0.5,<2", "numpy>=1.26"]
 
 [project.optional-dependencies]
 dev = [
