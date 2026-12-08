@@ -1,0 +1,48 @@
+{
+  "note": "SYNTHETIC; extractor and generator share an author",
+  "none": {
+    "queries": 150,
+    "matching": 150,
+    "mismatched_ids": [],
+    "dropped_offers": 0,
+    "mean_total_paise": 21586.366666666665,
+    "mean_total_without_offers_paise": 48270.0,
+    "mean_saving_paise": 26683.633333333335
+  },
+  "tight_currency": {
+    "queries": 150,
+    "matching": 150,
+    "mismatched_ids": [],
+    "dropped_offers": 0,
+    "mean_total_paise": 21586.366666666665,
+    "mean_total_without_offers_paise": 48270.0,
+    "mean_saving_paise": 26683.633333333335
+  },
+  "uppercase": {
+    "queries": 150,
+    "matching": 150,
+    "mismatched_ids": [],
+    "dropped_offers": 0,
+    "mean_total_paise": 21586.366666666665,
+    "mean_total_without_offers_paise": 48270.0,
+    "mean_saving_paise": 26683.633333333335
+  },
+  "double_spaces": {
+    "queries": 150,
+    "matching": 150,
+    "mismatched_ids": [],
+    "dropped_offers": 0,
+    "mean_total_paise": 21586.366666666665,
+    "mean_total_without_offers_paise": 48270.0,
+    "mean_saving_paise": 26683.633333333335
+  },
+  "distractors": {
+    "queries": 150,
+    "matching": 150,
+    "mismatched_ids": [],
+    "dropped_offers": 0,
+    "mean_total_paise": 21586.366666666665,
+    "mean_total_without_offers_paise": 48270.0,
+    "mean_saving_paise": 26683.633333333335
+  }
+}
