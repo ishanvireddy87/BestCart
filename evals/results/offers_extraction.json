@@ -1,0 +1,99 @@
+{
+  "note": "SYNTHETIC corpus; extractor and generator share an author",
+  "documents": 198,
+  "none": {
+    "documents": 198,
+    "failures": 0,
+    "exact_match": 1.0,
+    "per_field": {
+      "code": 1.0,
+      "kind": 1.0,
+      "percent_bps": 1.0,
+      "flat_paise": 1.0,
+      "max_discount_paise": 1.0,
+      "min_order_paise": 1.0,
+      "valid_from": 1.0,
+      "valid_until": 1.0,
+      "bank": 1.0,
+      "first_order_only": 1.0,
+      "stackable": 1.0,
+      "waives_fees": 1.0
+    }
+  },
+  "tight_currency": {
+    "documents": 198,
+    "failures": 0,
+    "exact_match": 1.0,
+    "per_field": {
+      "code": 1.0,
+      "kind": 1.0,
+      "percent_bps": 1.0,
+      "flat_paise": 1.0,
+      "max_discount_paise": 1.0,
+      "min_order_paise": 1.0,
+      "valid_from": 1.0,
+      "valid_until": 1.0,
+      "bank": 1.0,
+      "first_order_only": 1.0,
+      "stackable": 1.0,
+      "waives_fees": 1.0
+    }
+  },
+  "uppercase": {
+    "documents": 198,
+    "failures": 0,
+    "exact_match": 1.0,
+    "per_field": {
+      "code": 1.0,
+      "kind": 1.0,
+      "percent_bps": 1.0,
+      "flat_paise": 1.0,
+      "max_discount_paise": 1.0,
+      "min_order_paise": 1.0,
+      "valid_from": 1.0,
+      "valid_until": 1.0,
+      "bank": 1.0,
+      "first_order_only": 1.0,
+      "stackable": 1.0,
+      "waives_fees": 1.0
+    }
+  },
+  "double_spaces": {
+    "documents": 198,
+    "failures": 0,
+    "exact_match": 1.0,
+    "per_field": {
+      "code": 1.0,
+      "kind": 1.0,
+      "percent_bps": 1.0,
+      "flat_paise": 1.0,
+      "max_discount_paise": 1.0,
+      "min_order_paise": 1.0,
+      "valid_from": 1.0,
+      "valid_until": 1.0,
+      "bank": 1.0,
+      "first_order_only": 1.0,
+      "stackable": 1.0,
+      "waives_fees": 1.0
+    }
+  },
+  "distractors": {
+    "documents": 198,
+    "failures": 0,
+    "exact_match": 1.0,
+    "per_field": {
+      "code": 1.0,
+      "kind": 1.0,
+      "percent_bps": 1.0,
+      "flat_paise": 1.0,
+      "max_discount_paise": 1.0,
+      "min_order_paise": 1.0,
+      "valid_from": 1.0,
+      "valid_until": 1.0,
+      "bank": 1.0,
+      "first_order_only": 1.0,
+      "stackable": 1.0,
+      "waives_fees": 1.0
+    }
+  }
+}
