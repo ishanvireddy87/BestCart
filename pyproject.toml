@@ -20,6 +20,7 @@ dev = [
 ]
 ml = ["sentence-transformers>=3,<6"]
 track = ["mlflow>=2.14,<4"]
+agent = ["langgraph>=0.2,<2", "langchain-core>=0.3,<2", "langchain-anthropic>=0.3,<2"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/bestcart"]
