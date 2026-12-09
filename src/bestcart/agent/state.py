@@ -6,6 +6,7 @@ from typing import TypedDict
 from pydantic import Field
 
 from bestcart.models import DomainModel, Listing
+from bestcart.pricing import CostBreakdown
 
 
 class BasketLine(DomainModel):
@@ -34,6 +35,20 @@ class LineMatch(DomainModel):
     scores: dict[str, float] = Field(default_factory=dict)
 
 
+class PlatformResult(DomainModel):
+    """One platform's outcome: a landed cost, or why it could not be priced."""
+
+    platform: str
+    missing: tuple[str, ...] = ()  # basket lines this platform has no matching listing for
+    total_paise: int | None = None
+    breakdown: CostBreakdown | None = None
+    problem: str | None = None  # an adapter error while quoting
+
+    @property
+    def complete(self) -> bool:
+        return self.total_paise is not None
+
+
 class AgentState(TypedDict, total=False):
     """Everything the graph knows. The caller supplies request_text and as_of."""
 
@@ -42,5 +57,7 @@ class AgentState(TypedDict, total=False):
     parsed: ParsedRequest
     candidates: list[dict[str, list[Listing]]]
     matches: list[LineMatch]
+    results: list[PlatformResult]
+    ranking: list[PlatformResult]
     warnings: list[str]
     error: str

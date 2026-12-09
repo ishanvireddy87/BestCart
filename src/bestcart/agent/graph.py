@@ -7,6 +7,7 @@ from langgraph.graph import END, START, StateGraph
 
 from bestcart.adapters.base import AdapterError, PlatformAdapter
 from bestcart.agent.match import DEFAULT_MIN_COVERAGE, DEFAULT_MIN_SCORE, match_line
+from bestcart.agent.rank import cart_for_request, price_platform, rank_results
 from bestcart.agent.state import AgentState, ParsedRequest
 from bestcart.matching.embed import Embedder
 from bestcart.models import Listing
@@ -23,7 +24,7 @@ def build_graph(
     min_score: float = DEFAULT_MIN_SCORE,
     min_coverage: float = DEFAULT_MIN_COVERAGE,
 ) -> Any:
-    """Compile parse -> search -> match. A parse failure ends the run with state['error']."""
+    """Compile parse -> search -> match -> price -> rank. A parse failure ends the run early."""
 
     def parse(state: AgentState) -> dict[str, Any]:
         try:
@@ -51,6 +52,18 @@ def build_graph(
         matches = [match_line(line, c, embedder, min_score, min_coverage) for line, c in pairs]
         return {"matches": matches}
 
+    def price(state: AgentState) -> dict[str, Any]:
+        cart = cart_for_request(state["parsed"], state["as_of"])
+        results = [
+            price_platform(name, adapter, state["matches"], cart)
+            for name, adapter in sorted(adapters.items())
+        ]
+        problems = [f"{r.platform}: {r.problem}" for r in results if r.problem]
+        return {"results": results, "warnings": [*state.get("warnings", []), *problems]}
+
+    def rank(state: AgentState) -> dict[str, Any]:
+        return {"ranking": rank_results(state["results"])}
+
     def after_parse(state: AgentState) -> str:
         return "end" if "error" in state else "search"
 
@@ -58,8 +71,12 @@ def build_graph(
     graph.add_node("parse", parse)
     graph.add_node("search", search)
     graph.add_node("match", match)
+    graph.add_node("price", price)
+    graph.add_node("rank", rank)
     graph.add_edge(START, "parse")
     graph.add_conditional_edges("parse", after_parse, {"end": END, "search": "search"})
     graph.add_edge("search", "match")
-    graph.add_edge("match", END)
+    graph.add_edge("match", "price")
+    graph.add_edge("price", "rank")
+    graph.add_edge("rank", END)
     return graph.compile()

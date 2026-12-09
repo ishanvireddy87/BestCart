@@ -5,11 +5,11 @@ from datetime import date
 import pytest
 from pydantic import ValidationError
 
-from bestcart.adapters.base import AdapterError, PlatformAdapter
+from agent_fakes import fake_adapter, listing
+from bestcart.adapters.base import PlatformAdapter
 from bestcart.agent.graph import build_graph
 from bestcart.agent.state import BasketLine, ParsedRequest
 from bestcart.matching.embed import HashingEmbedder
-from bestcart.models import Listing
 
 AS_OF = date(2026, 12, 8)
 REQUEST = ParsedRequest(
@@ -21,37 +21,7 @@ REQUEST = ParsedRequest(
 CHIPS = ParsedRequest(lines=(BasketLine(name="Lay's Classic Chips", size_label="52 g"),))
 
 
-def listing(platform: str, listing_id: str, name: str, size: str) -> Listing:
-    return Listing(
-        platform=platform,
-        listing_id=listing_id,
-        name=name,
-        size_label=size,
-        unit_price_paise=5000,
-        synthetic=True,
-    )
-
-
-def fake_adapter(platform: str, listings: list[Listing], *, fail: bool = False) -> PlatformAdapter:
-    class Fake(PlatformAdapter):
-        name = platform
-        synthetic = True
-
-        def search(self, query: str, limit: int = 10) -> list[Listing]:
-            if fail:
-                raise AdapterError("platform is down")
-            return listings[:limit]
-
-        def get_quote(self, lines):  # pragma: no cover - not used by these tests
-            raise NotImplementedError
-
-        def get_offers(self):  # pragma: no cover - not used by these tests
-            raise NotImplementedError
-
-    return Fake()
-
-
-def two_platforms(**kwargs) -> dict[str, PlatformAdapter]:
+def two_platforms(**zepto_kwargs) -> dict[str, PlatformAdapter]:
     return {
         "Swiggy": fake_adapter(
             "Swiggy",
@@ -66,7 +36,7 @@ def two_platforms(**kwargs) -> dict[str, PlatformAdapter]:
                 listing("Zepto", "zp-1", "Lays Classic Chips", "52 g"),
                 listing("Zepto", "zp-2", "Lays Classic Chips", "100 g"),
             ],
-            **kwargs,
+            **zepto_kwargs,
         ),
     }
 
@@ -105,6 +75,7 @@ def test_a_parser_failure_ends_the_run_before_any_search() -> None:
     assert "parsed" not in result
     assert "candidates" not in result
     assert "matches" not in result
+    assert "ranking" not in result
 
 
 def test_the_graph_fetches_candidates_and_matches_the_same_product() -> None:
@@ -119,7 +90,7 @@ def test_the_graph_fetches_candidates_and_matches_the_same_product() -> None:
 
 
 def test_a_platform_that_fails_becomes_a_warning_not_a_crash() -> None:
-    graph = build_graph(lambda text: CHIPS, two_platforms(fail=True), HashingEmbedder())
+    graph = build_graph(lambda text: CHIPS, two_platforms(fail_search=True), HashingEmbedder())
     result = graph.invoke({"request_text": "lays 52g", "as_of": AS_OF})
     assert any("Zepto" in warning and "down" in warning for warning in result["warnings"])
     match = result["matches"][0]
