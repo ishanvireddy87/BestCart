@@ -5,7 +5,7 @@ from typing import TypedDict
 
 from pydantic import Field
 
-from bestcart.models import DomainModel
+from bestcart.models import DomainModel, Listing
 
 
 class BasketLine(DomainModel):
@@ -25,10 +25,22 @@ class ParsedRequest(DomainModel):
     memberships: frozenset[str] = frozenset()
 
 
+class LineMatch(DomainModel):
+    """Where one basket line was found: the anchor platform and each platform's equivalent."""
+
+    line: BasketLine
+    anchor_platform: str | None = None
+    listings: dict[str, Listing | None]
+    scores: dict[str, float] = Field(default_factory=dict)
+
+
 class AgentState(TypedDict, total=False):
     """Everything the graph knows. The caller supplies request_text and as_of."""
 
     request_text: str
     as_of: date
     parsed: ParsedRequest
+    candidates: list[dict[str, list[Listing]]]
+    matches: list[LineMatch]
+    warnings: list[str]
     error: str
