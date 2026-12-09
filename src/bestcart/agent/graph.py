@@ -6,6 +6,7 @@ from typing import Any
 from langgraph.graph import END, START, StateGraph
 
 from bestcart.adapters.base import AdapterError, PlatformAdapter
+from bestcart.agent.explain import Explainer, build_facts, template_explainer, verify_explanation
 from bestcart.agent.match import DEFAULT_MIN_COVERAGE, DEFAULT_MIN_SCORE, match_line
 from bestcart.agent.rank import cart_for_request, price_platform, rank_results
 from bestcart.agent.state import AgentState, ParsedRequest
@@ -23,6 +24,7 @@ def build_graph(
     per_platform: int = 10,
     min_score: float = DEFAULT_MIN_SCORE,
     min_coverage: float = DEFAULT_MIN_COVERAGE,
+    explainer: Explainer = template_explainer,
 ) -> Any:
     """Compile parse -> search -> match -> price -> rank. A parse failure ends the run early."""
 
@@ -64,6 +66,17 @@ def build_graph(
     def rank(state: AgentState) -> dict[str, Any]:
         return {"ranking": rank_results(state["results"])}
 
+    def explain(state: AgentState) -> dict[str, Any]:
+        facts = build_facts(state["ranking"])
+        text = explainer(facts)
+        source = "template" if explainer is template_explainer else "model"
+        warnings = list(state.get("warnings", []))
+        problems = verify_explanation(text, facts)
+        if problems:
+            warnings.append("explanation replaced by the template: " + "; ".join(problems))
+            text, source = template_explainer(facts), "template"
+        return {"explanation": text, "explanation_source": source, "warnings": warnings}
+
     def after_parse(state: AgentState) -> str:
         return "end" if "error" in state else "search"
 
@@ -78,5 +91,7 @@ def build_graph(
     graph.add_edge("search", "match")
     graph.add_edge("match", "price")
     graph.add_edge("price", "rank")
-    graph.add_edge("rank", END)
+    graph.add_node("explain", explain)
+    graph.add_edge("rank", "explain")
+    graph.add_edge("explain", END)
     return graph.compile()

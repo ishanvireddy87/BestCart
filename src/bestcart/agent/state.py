@@ -59,5 +59,7 @@ class AgentState(TypedDict, total=False):
     matches: list[LineMatch]
     results: list[PlatformResult]
     ranking: list[PlatformResult]
+    explanation: str
+    explanation_source: str
     warnings: list[str]
     error: str
