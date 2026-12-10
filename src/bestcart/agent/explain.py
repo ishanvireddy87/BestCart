@@ -53,6 +53,11 @@ class ExplanationFacts(DomainModel):
 
 Explainer = Callable[[ExplanationFacts], str]
 
+
+class ExplainerError(RuntimeError):
+    """An explainer could not produce text (for example a model call failed)."""
+
+
 _NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 

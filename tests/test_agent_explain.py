@@ -4,6 +4,7 @@ from datetime import date
 
 from agent_fakes import fake_adapter, listing
 from bestcart.agent.explain import (
+    ExplainerError,
     build_facts,
     rupees,
     template_explainer,
@@ -160,3 +161,13 @@ def test_an_unfaithful_model_explanation_is_replaced_by_the_template() -> None:
     assert result["explanation_source"] == "template"
     assert "Zepto is the cheapest at Rs 52.00" in result["explanation"]
     assert any("explanation replaced" in w and "49.99" in w for w in result["warnings"])
+
+
+def test_a_failing_explainer_falls_back_to_the_template() -> None:
+    def broken(facts):
+        raise ExplainerError("model unreachable")
+
+    result = graph_result(broken)
+    assert result["explanation_source"] == "template"
+    assert "Zepto is the cheapest at Rs 52.00" in result["explanation"]
+    assert any("explainer failed" in w and "model unreachable" in w for w in result["warnings"])

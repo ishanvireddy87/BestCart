@@ -6,7 +6,13 @@ from typing import Any
 from langgraph.graph import END, START, StateGraph
 
 from bestcart.adapters.base import AdapterError, PlatformAdapter
-from bestcart.agent.explain import Explainer, build_facts, template_explainer, verify_explanation
+from bestcart.agent.explain import (
+    Explainer,
+    ExplainerError,
+    build_facts,
+    template_explainer,
+    verify_explanation,
+)
 from bestcart.agent.match import DEFAULT_MIN_COVERAGE, DEFAULT_MIN_SCORE, match_line
 from bestcart.agent.rank import cart_for_request, price_platform, rank_results
 from bestcart.agent.state import AgentState, ParsedRequest
@@ -68,9 +74,13 @@ def build_graph(
 
     def explain(state: AgentState) -> dict[str, Any]:
         facts = build_facts(state["ranking"])
-        text = explainer(facts)
-        source = "template" if explainer is template_explainer else "model"
         warnings = list(state.get("warnings", []))
+        source = "template" if explainer is template_explainer else "model"
+        try:
+            text = explainer(facts)
+        except ExplainerError as exc:
+            warnings.append(f"explainer failed ({exc}); using the template")
+            text, source = template_explainer(facts), "template"
         problems = verify_explanation(text, facts)
         if problems:
             warnings.append("explanation replaced by the template: " + "; ".join(problems))
