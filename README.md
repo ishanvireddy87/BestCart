@@ -285,3 +285,24 @@ python evals\offers_end_to_end.py
 ```
 
 Limitations: synthetic corpus and templated queries; one author for data and extractor; no confidence intervals; real offer text (Step 7 screenshots) is the open test.
+
+## Agent (LangGraph)
+
+The agent parses a request, fetches listings from every platform, matches products,
+attaches offers, prices the basket deterministically and ranks platforms by landed cost.
+Only the parse and explanation steps use an LLM. All money is integer paise.
+
+Pipeline: parse -> fetch -> match -> offers -> price -> rank -> explain
+
+- **Explanations are verified.** Every amount in the explanation must appear in the
+  deterministic breakdown. If it doesn't, the graph falls back to a template explanation.
+- **Tests:** 493 passing, 100% coverage. Tests use fake LLMs and need no API key.
+- **Live parse evaluation:** pending (needs `ANTHROPIC_API_KEY`). No accuracy number is
+  claimed yet.
+- **Data:** all current results use clearly labelled synthetic data. Savings figures are
+  synthetic, not real-world.
+
+### Running the live check
+
+    copy .env.example .env      # then set ANTHROPIC_API_KEY
+    python evals\llm_smoke.py
