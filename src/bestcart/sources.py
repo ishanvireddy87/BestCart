@@ -9,13 +9,14 @@ from collections.abc import Callable, Mapping
 
 from bestcart.adapters import AdapterError, PlatformAdapter, load_adapters
 from bestcart.config import Flags
+from bestcart.realdata.factory import build_instamart
 
 # Platform name -> the flag that switches its real adapter on.
 # Zomato has no entry: it does not allow third-party apps on its MCP.
 PLATFORM_FLAGS = {"Swiggy": "swiggy_mcp", "Instamart": "instamart_mcp"}
 
 # Platform name -> zero-argument factory for its real adapter. Step 7.2 fills this in.
-REAL_FACTORIES: dict[str, Callable[[], PlatformAdapter]] = {}
+REAL_FACTORIES: dict[str, Callable[[], PlatformAdapter]] = {"Instamart": build_instamart}
 
 
 def build_adapters(

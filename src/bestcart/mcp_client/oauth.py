@@ -23,6 +23,7 @@ class OAuthError(Exception):
 class ServerMetadata:
     authorization_endpoint: str
     token_endpoint: str
+    registration_endpoint: str | None = None
 
 
 @dataclass(frozen=True)
@@ -58,7 +59,33 @@ def discover(server_url: str, http: HttpFn) -> ServerMetadata:
         raise OAuthError("server metadata is missing an endpoint")
     check_url(authorize)
     check_url(token)
-    return ServerMetadata(authorize, token)
+    registration = doc.get("registration_endpoint")
+    if registration is not None:
+        if not isinstance(registration, str):
+            raise OAuthError("server metadata has an invalid registration_endpoint")
+        check_url(registration)
+    return ServerMetadata(authorize, token, registration)
+
+
+def register_client(meta: ServerMetadata, http: HttpFn, redirect_uri: str, client_name: str) -> str:
+    """Dynamic Client Registration (RFC 7591) as a public client. Returns the client_id."""
+    if not meta.registration_endpoint:
+        raise OAuthError("server advertises no registration endpoint; set the client id by hand")
+    body = {
+        "client_name": client_name,
+        "redirect_uris": [redirect_uri],
+        "grant_types": ["authorization_code", "refresh_token"],
+        "response_types": ["code"],
+        "token_endpoint_auth_method": "none",
+    }
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
+    response = http("POST", meta.registration_endpoint, headers, json.dumps(body).encode("utf-8"))
+    if response.status not in (200, 201):
+        raise OAuthError(f"registration returned HTTP {response.status}")
+    client_id = _json_object(response.body, "registration response").get("client_id")
+    if not isinstance(client_id, str) or not client_id:
+        raise OAuthError("registration response had no client_id")
+    return client_id
 
 
 def start_authorization(
@@ -90,12 +117,15 @@ def parse_callback(callback_url: str, expected_state: str) -> str:
     return code
 
 
-def _token_request(meta: ServerMetadata, http: HttpFn, fields: dict[str, str]) -> dict[str, Any]:
-    headers = {
-        "Content-Type": "application/x-www-form-urlencoded",
-        "Accept": "application/json",
-    }
-    response = http("POST", meta.token_endpoint, headers, urlencode(fields).encode("utf-8"))
+def _token_request(
+    meta: ServerMetadata, http: HttpFn, fields: dict[str, str], as_json: bool
+) -> dict[str, Any]:
+    if as_json:
+        content_type, body = "application/json", json.dumps(fields)
+    else:
+        content_type, body = "application/x-www-form-urlencoded", urlencode(fields)
+    headers = {"Content-Type": content_type, "Accept": "application/json"}
+    response = http("POST", meta.token_endpoint, headers, body.encode("utf-8"))
     if response.status != 200:
         raise OAuthError(f"token endpoint returned HTTP {response.status}")
     return _json_object(response.body, "token response")
@@ -121,6 +151,7 @@ def exchange_code(
     code: str,
     verifier: str,
     now: float,
+    as_json: bool = False,
 ) -> Token:
     doc = _token_request(
         meta,
@@ -132,11 +163,19 @@ def exchange_code(
             "client_id": client_id,
             "code_verifier": verifier,
         },
+        as_json,
     )
     return _to_token(doc, now, None)
 
 
-def refresh(meta: ServerMetadata, http: HttpFn, client_id: str, token: Token, now: float) -> Token:
+def refresh(
+    meta: ServerMetadata,
+    http: HttpFn,
+    client_id: str,
+    token: Token,
+    now: float,
+    as_json: bool = False,
+) -> Token:
     if not token.refresh_token:
         raise OAuthError("token expired and there is no refresh token; sign in again")
     doc = _token_request(
@@ -147,6 +186,7 @@ def refresh(meta: ServerMetadata, http: HttpFn, client_id: str, token: Token, no
             "refresh_token": token.refresh_token,
             "client_id": client_id,
         },
+        as_json,
     )
     return _to_token(doc, now, token.refresh_token)
 
@@ -158,6 +198,7 @@ def bearer_provider(
     http: HttpFn,
     client_id: str,
     clock: Callable[[], float] = time.time,
+    as_json: bool = False,
 ) -> Callable[[], str]:
     """A function that returns a valid access token, refreshing and saving it when needed."""
 
@@ -167,7 +208,7 @@ def bearer_provider(
             raise OAuthError("not signed in")
         now = clock()
         if token.expired(now):
-            token = refresh(meta, http, client_id, token, now)
+            token = refresh(meta, http, client_id, token, now, as_json)
             store.save(key, token)
         return token.access_token
 
