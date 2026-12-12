@@ -7,7 +7,7 @@ from dataclasses import dataclass
 # Flag field -> environment variable.
 FLAG_VARS = {
     "swiggy_mcp": "BESTCART_ENABLE_SWIGGY_MCP",
-    "zomato_mcp": "BESTCART_ENABLE_ZOMATO_MCP",
+    "instamart_mcp": "BESTCART_ENABLE_INSTAMART_MCP",
     "screenshot_capture": "BESTCART_ENABLE_SCREENSHOT_CAPTURE",
 }
 
@@ -33,7 +33,7 @@ class Flags:
     """Which real-data sources are switched on. The default is all off."""
 
     swiggy_mcp: bool = False
-    zomato_mcp: bool = False
+    instamart_mcp: bool = False
     screenshot_capture: bool = False
 
     @classmethod

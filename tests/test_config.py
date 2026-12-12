@@ -21,7 +21,7 @@ def test_truthy_values(raw):
 
 @pytest.mark.parametrize("raw", ["", "0", "false", "False", "no", "off"])
 def test_falsy_values(raw):
-    assert Flags.from_env({"BESTCART_ENABLE_ZOMATO_MCP": raw}).zomato_mcp is False
+    assert Flags.from_env({"BESTCART_ENABLE_INSTAMART_MCP": raw}).instamart_mcp is False
 
 
 def test_malformed_value_raises_and_names_the_variable():

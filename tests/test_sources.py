@@ -55,3 +55,11 @@ def test_flag_on_swaps_in_the_real_adapter():
 def test_real_adapter_must_not_claim_synthetic():
     with pytest.raises(AdapterError, match="synthetic=True"):
         build_adapters(Flags(swiggy_mcp=True), {"Swiggy": _SyntheticStub})
+
+
+def test_instamart_flag_swaps_in_the_real_adapter():
+    class _InstamartStub(_RealStub):
+        name = "Instamart"
+
+    adapters = build_adapters(Flags(instamart_mcp=True), {"Instamart": _InstamartStub})
+    assert isinstance(adapters["Instamart"], _InstamartStub)
