@@ -11,6 +11,7 @@ from bestcart.models import Listing
 DEFAULT_MIN_SCORE = 0.5
 DEFAULT_MIN_COVERAGE = 0.75  # share of the requested words a candidate's name must contain
 ALIGN_MIN_OVERLAP = 0.5  # word overlap an equivalent listing needs with the anchor's name
+DEFAULT_MARGIN = 0.05  # best option must beat a differently-worded runner-up by this much
 _WORD = re.compile(r"[a-z]+")
 
 Keyed = tuple[str, Listing]
@@ -76,12 +77,26 @@ def _ranked(
     return sorted(scored, key=lambda row: (-row[2], row[0], row[1].listing_id))
 
 
+def _ambiguous(
+    anchor: Listing, ranked: Sequence[tuple[str, Listing, float]], margin: float
+) -> bool:
+    """True if the top two options are near-tied and differ in extra words."""
+    if len(ranked) < 2:
+        return False
+    (_, first, first_score), (_, second, second_score) = ranked[0], ranked[1]
+    if first_score - second_score >= margin:
+        return False
+    base = words(anchor.name)
+    return words(first.name) - base != words(second.name) - base
+
+
 def match_line(
     line: BasketLine,
     candidates: Mapping[str, Sequence[Listing]],
     embedder: Embedder,
     min_score: float = DEFAULT_MIN_SCORE,
     min_coverage: float = DEFAULT_MIN_COVERAGE,
+    margin: float = DEFAULT_MARGIN,
 ) -> LineMatch:
     """Find the anchor listing for a line, then the equivalent listing on each platform."""
     platforms = sorted(candidates)
@@ -113,7 +128,7 @@ def match_line(
             and compatible(anchor_attrs, _attributes(listing), strict_brand=True)
         ]
         best = _ranked(embedder, anchor_text, options)
-        if best and best[0][2] >= min_score:
+        if best and best[0][2] >= min_score and not _ambiguous(anchor, best, margin):
             listings[platform] = best[0][1]
             scores[platform] = best[0][2]
         else:
