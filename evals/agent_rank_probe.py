@@ -6,10 +6,10 @@ Run: python evals\agent_rank_probe.py
 
 from datetime import date
 
-from bestcart.adapters import load_adapters
 from bestcart.agent.graph import build_graph
 from bestcart.agent.state import BasketLine, ParsedRequest
 from bestcart.matching.embed import SentenceTransformerEmbedder
+from bestcart.sources import build_adapters
 
 BASKETS = {
     "small": (
@@ -39,7 +39,9 @@ def rupees(paise: int) -> str:
 
 
 def main() -> None:
-    adapters = load_adapters()
+    adapters = build_adapters()
+    real = sorted(n for n, a in adapters.items() if not a.synthetic)
+    print("real platforms:", real or "none (all synthetic fixtures)")
     embedder = SentenceTransformerEmbedder()
     for label, basket, bank, first in SCENARIOS:
         parsed = ParsedRequest(lines=BASKETS[basket], bank=bank, is_first_order=first)

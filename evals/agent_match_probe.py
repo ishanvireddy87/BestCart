@@ -6,10 +6,10 @@ Run: python evals\agent_match_probe.py
 
 from datetime import date
 
-from bestcart.adapters import load_adapters
 from bestcart.agent.graph import build_graph
 from bestcart.agent.state import BasketLine, ParsedRequest
 from bestcart.matching.embed import SentenceTransformerEmbedder
+from bestcart.sources import build_adapters
 
 REQUESTS = ("Lay's Classic", "Amul Milk", "Coca-Cola", "Maggi Noodles", "Cadbury Dairy Milk")
 
@@ -19,7 +19,9 @@ def parser_for(parsed: ParsedRequest):
 
 
 def main() -> None:
-    adapters = load_adapters()
+    adapters = build_adapters()
+    real = sorted(n for n, a in adapters.items() if not a.synthetic)
+    print("real platforms:", real or "none (all synthetic fixtures)")
     embedder = SentenceTransformerEmbedder()
     for text in REQUESTS:
         parsed = ParsedRequest(lines=(BasketLine(name=text),))
