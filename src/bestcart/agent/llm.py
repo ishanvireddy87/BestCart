@@ -26,6 +26,12 @@ from bestcart.offers.extract import BANK_ALIASES
 
 ENV_PATH = Path(__file__).resolve().parents[3] / ".env"
 DEFAULT_MODEL = "claude-haiku-5-5"
+PROVIDER_VAR = "BESTCART_PROVIDER"
+# provider -> (environment variable holding its key, default model); override with BESTCART_MODEL
+PROVIDERS = {
+    "anthropic": ("ANTHROPIC_API_KEY", DEFAULT_MODEL),
+    "gemini": ("GOOGLE_API_KEY", "gemini-flash-latest"),
+}
 
 EXPLAINER_PROMPT = (
     "You explain a price comparison to a shopper in India. FACTS (JSON) come from a "
@@ -75,13 +81,29 @@ def load_env_file(path: Path = ENV_PATH) -> None:
 
 
 def build_llm(model: str | None = None, env_path: Path = ENV_PATH) -> Any:
-    """A ChatAnthropic client, or a clear error if no key is configured."""
+    """A chat model for the configured provider, or a clear error if it is not set up."""
     load_env_file(env_path)
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise RuntimeError("ANTHROPIC_API_KEY is not set; copy .env.example to .env and add it")
+    provider = (os.environ.get(PROVIDER_VAR) or "anthropic").strip().casefold()
+    if provider not in PROVIDERS:
+        raise RuntimeError(f"unknown {PROVIDER_VAR} {provider!r}; use one of {sorted(PROVIDERS)}")
+    key_var, default_model = PROVIDERS[provider]
+    key = os.environ.get(key_var)
+    if not key:
+        raise RuntimeError(f"{key_var} is not set; copy .env.example to .env and add it")
+    chosen = model or os.environ.get("BESTCART_MODEL") or default_model
+    if provider == "gemini":
+        from langchain_google_genai import ChatGoogleGenerativeAI
+
+        return ChatGoogleGenerativeAI(
+            model=chosen,
+            temperature=0,
+            max_output_tokens=700,
+            timeout=60,
+            max_retries=2,
+            google_api_key=key,
+        )
     from langchain_anthropic import ChatAnthropic
 
-    chosen = model or os.environ.get("BESTCART_MODEL") or DEFAULT_MODEL
     return ChatAnthropic(model=chosen, temperature=0, max_tokens=700, timeout=60, max_retries=2)
 
 

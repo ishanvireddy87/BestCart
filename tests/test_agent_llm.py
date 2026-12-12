@@ -207,3 +207,23 @@ def test_nothing_priced_means_the_template_and_no_model_call() -> None:
 def test_a_failed_model_call_raises_explainer_error() -> None:
     with pytest.raises(ExplainerError, match="boom"):
         make_explainer(FakeModel(error=RuntimeError("boom")))(FACTS)
+
+
+def test_an_unknown_provider_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("BESTCART_PROVIDER", "nonesuch")
+    with pytest.raises(RuntimeError, match="unknown BESTCART_PROVIDER"):
+        build_llm(env_path=tmp_path / "none.env")
+
+
+def test_gemini_needs_its_own_key_and_honours_the_model_override(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    none = tmp_path / "none.env"
+    monkeypatch.setenv("BESTCART_PROVIDER", "gemini")
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    monkeypatch.delenv("BESTCART_MODEL", raising=False)
+    with pytest.raises(RuntimeError, match="GOOGLE_API_KEY"):
+        build_llm(env_path=none)
+    monkeypatch.setenv("GOOGLE_API_KEY", "test-key-not-real")
+    assert "gemini-flash-latest" in str(build_llm(env_path=none).model)
+    assert "gemini-test-model" in str(build_llm("gemini-test-model", env_path=none).model)
