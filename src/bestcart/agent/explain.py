@@ -40,6 +40,7 @@ class PlatformFacts(DomainModel):
     applied: tuple[AppliedOffer, ...] = ()
     waived_fees: tuple[WaivedFee, ...] = ()
     skipped: tuple[SkippedFact, ...] = ()
+    synthetic: bool = True
 
 
 class ExplanationFacts(DomainModel):
@@ -49,6 +50,7 @@ class ExplanationFacts(DomainModel):
     unpriced: tuple[str, ...] = ()  # "Platform: reason" for platforms that could not be priced
     saving_vs_next_paise: int | None = None
     saving_vs_worst_paise: int | None = None
+    data_note: str | None = None  # set when any compared platform is live data
 
 
 Explainer = Callable[[ExplanationFacts], str]
@@ -65,9 +67,10 @@ def rupees(paise: int) -> str:
     return f"Rs {paise / 100:.2f}"
 
 
-def _platform_facts(platform: str, breakdown: CostBreakdown) -> PlatformFacts:
+def _platform_facts(result: PlatformResult, breakdown: CostBreakdown) -> PlatformFacts:
     return PlatformFacts(
-        platform=platform,
+        platform=result.platform,
+        synthetic=result.synthetic,
         total_paise=breakdown.total_paise,
         items_paise=breakdown.items_subtotal_paise,
         fees_paise=breakdown.fees_total_paise,
@@ -87,10 +90,21 @@ def _platform_facts(platform: str, breakdown: CostBreakdown) -> PlatformFacts:
     )
 
 
+def data_note(platforms: Sequence[PlatformFacts]) -> str | None:
+    """Which compared platforms are live and which are synthetic; None if all are synthetic."""
+    live = sorted(p.platform for p in platforms if not p.synthetic)
+    if not live:
+        return None
+    fixtures = sorted(p.platform for p in platforms if p.synthetic)
+    if not fixtures:
+        return "Data: live for all compared platforms."
+    return f"Data: live for {', '.join(live)}; synthetic fixtures for {', '.join(fixtures)}."
+
+
 def build_facts(ranking: Sequence[PlatformResult]) -> ExplanationFacts:
     """Facts for an explanation, from the engine's breakdowns only."""
     priced = sorted(
-        (_platform_facts(r.platform, r.breakdown) for r in ranking if r.breakdown is not None),
+        (_platform_facts(r, r.breakdown) for r in ranking if r.breakdown is not None),
         key=lambda facts: (facts.total_paise, facts.platform),
     )
     unpriced = tuple(
@@ -105,6 +119,7 @@ def build_facts(ranking: Sequence[PlatformResult]) -> ExplanationFacts:
         unpriced=unpriced,
         saving_vs_next_paise=saving_next,
         saving_vs_worst_paise=saving_worst,
+        data_note=data_note(priced),
     )
 
 
@@ -141,6 +156,8 @@ def template_explainer(facts: ExplanationFacts) -> str:
         )
     if facts.unpriced:
         parts.append("Not compared: " + "; ".join(facts.unpriced) + ".")
+    if facts.data_note:
+        parts.append(facts.data_note)
     return " ".join(parts)
 
 
@@ -190,4 +207,8 @@ def verify_explanation(text: str, facts: ExplanationFacts) -> list[str]:
     ]
     if facts.ranking and facts.ranking[0].platform not in text:
         problems.append("does not name the cheapest platform")
+    live = any(not p.synthetic for p in facts.ranking)
+    fixtures = any(p.synthetic for p in facts.ranking)
+    if live and fixtures and "synthetic" not in text.casefold():
+        problems.append("does not say that some platforms use synthetic data")
     return problems

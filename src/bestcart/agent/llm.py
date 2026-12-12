@@ -34,6 +34,7 @@ EXPLAINER_PROMPT = (
     "Name the cheapest platform and what made it cheapest (offers applied, fees waived). Say "
     "how much more the next platform costs. If a platform's offer was skipped you may say why, "
     "using the reason given.\n"
+    "If FACTS has a data_note, include it word for word as your last sentence.\n"
     "Copy amounts exactly as written in FACTS, such as 'Rs 152.00'. Never add, subtract, round "
     "or convert amounts, and never state an amount that is not in FACTS. Copy platform names "
     "and offer codes exactly."

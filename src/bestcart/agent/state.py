@@ -43,6 +43,7 @@ class PlatformResult(DomainModel):
     total_paise: int | None = None
     breakdown: CostBreakdown | None = None
     problem: str | None = None  # an adapter error while quoting
+    synthetic: bool = True  # False only for a real adapter; unlabeled counts as synthetic
 
     @property
     def complete(self) -> bool:

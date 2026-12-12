@@ -36,14 +36,20 @@ def price_platform(
     platform: str, adapter: PlatformAdapter, matches: Sequence[LineMatch], cart: Cart
 ) -> PlatformResult:
     """Quote and price the whole basket on one platform, or say why that is not possible."""
+    synthetic = adapter.synthetic
     lines, missing = order_lines(matches, platform)
     if missing:
-        return PlatformResult(platform=platform, missing=tuple(missing))
+        return PlatformResult(platform=platform, missing=tuple(missing), synthetic=synthetic)
     try:
         breakdown = landed_cost(adapter.get_quote(lines), cart)
     except AdapterError as exc:
-        return PlatformResult(platform=platform, problem=str(exc))
-    return PlatformResult(platform=platform, total_paise=breakdown.total_paise, breakdown=breakdown)
+        return PlatformResult(platform=platform, problem=str(exc), synthetic=synthetic)
+    return PlatformResult(
+        platform=platform,
+        total_paise=breakdown.total_paise,
+        breakdown=breakdown,
+        synthetic=synthetic,
+    )
 
 
 def rank_results(results: Sequence[PlatformResult]) -> list[PlatformResult]:
