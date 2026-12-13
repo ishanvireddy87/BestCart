@@ -7,6 +7,10 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# Keep Python and the console on UTF-8 so the rupee sign prints correctly, even when piped.
+$env:PYTHONUTF8 = "1"
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+
 function Invoke-Step([string]$Cmd) {
     Write-Host ">> $Cmd" -ForegroundColor Cyan
     Invoke-Expression $Cmd
