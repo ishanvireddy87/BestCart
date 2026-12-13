@@ -306,7 +306,7 @@ parse -> search -> match -> (clarify) -> price -> rank -> explain
 **Measured so far**
 
 - **Whole-run scenarios:** 7 end-to-end scenarios run the real graph with a scripted parser and fake platforms: a happy path, a missing item, a failing platform, clarify-then-answer, clarify-then-skip, a mixed live/synthetic ranking, and the step limit. Every total is checked against the pricing engine computed directly. No model is involved, and the data is synthetic.
-- **Parse accuracy:** a labelled evaluation exists (40 hand-written requests, field-level scoring). The live number is **pending**: the free Gemini tier allows about 20 requests per day on the default model, so the run has not completed. No parse accuracy is claimed yet.
+- **Parse accuracy:** 40/40 requests parsed exactly (items, bank, first order and memberships all 40/40, 0 call errors) with `gemini-flash-lite-latest`, from `python evals\parse_live.py`; results are in `evals/results/parse_live.json`. Read this as a ceiling result, not a general accuracy: the requests were written by the project author, it is a single run, and 40/40 only rules out a true accuracy below about 91% (95% bound, calculated). A different model or messier real phrasing may score lower.
 
 **Limitations:** the 40 requests were written by the project author. The match threshold (0.5) and margin (0.05) are defaults and have not been tuned against the labelled pairs. All platform data is synthetic unless a real adapter is switched on.
 
