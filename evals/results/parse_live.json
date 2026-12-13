@@ -1,0 +1,15 @@
+{
+  "model": "gemini-flash-lite-latest",
+  "date": "2026-12-13",
+  "report": {
+    "cases": 40,
+    "exact": 40,
+    "lines": 40,
+    "bank": 40,
+    "first_order": 40,
+    "memberships": 40,
+    "errors": 0,
+    "failures": []
+  },
+  "note": "40 requests written by the project author; may span several runs of the same model via a cache; not a benchmark"
+}

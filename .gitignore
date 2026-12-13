@@ -33,3 +33,5 @@ checkpoints/
 .idea/
 .DS_Store
 Thumbs.db
+
+evals/results/parse_cache.json

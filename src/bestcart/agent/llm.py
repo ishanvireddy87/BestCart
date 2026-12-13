@@ -20,7 +20,7 @@ from bestcart.agent.explain import (
     rupees,
     template_explainer,
 )
-from bestcart.agent.graph import RequestParser
+from bestcart.agent.graph import ParserUnavailable, RequestParser
 from bestcart.agent.state import BasketLine, ParsedRequest
 from bestcart.offers.extract import BANK_ALIASES
 
@@ -174,7 +174,7 @@ def make_parser(structured: Any, platforms: Sequence[str]) -> RequestParser:
         try:
             raw = structured.invoke([("system", system), ("human", text)])
         except Exception as exc:
-            raise ValueError(f"model call failed: {exc}") from exc
+            raise ParserUnavailable(f"model call failed: {exc}") from exc
         return to_parsed(raw, platforms)
 
     return parse

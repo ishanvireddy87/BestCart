@@ -1,0 +1,40 @@
+{"id":"p01","text":"two Lay's Classic and a 750 ml Coca-Cola, paying with my HDFC card, it's my first order, I have Swiggy One","lines":[{"name":"Lay's Classic","quantity":2},{"name":"Coca-Cola","size_label":"750 ml"}],"bank":"hdfc","first_order":true,"memberships":["swiggy"]}
+{"id":"p02","text":"1 litre Amul Milk","lines":[{"name":"Amul Milk","size_label":"1 L"}]}
+{"id":"p03","text":"Need Maggi Masala Noodles 70 g x 4, Kotak card","lines":[{"name":"Maggi Masala Noodles","quantity":4,"size_label":"70 g"}],"bank":"kotak"}
+{"id":"p04","text":"Cadbury Dairy Milk Silk 60 g, no card, first order on Zepto","lines":[{"name":"Cadbury Dairy Milk Silk","size_label":"60 g"}],"first_order":true}
+{"id":"p05","text":"three packs of Lay's Classic please","lines":[{"name":"Lay's Classic","quantity":3}]}
+{"id":"p06","text":"I pay with SBI card. Get me a Coca-Cola 750 ml and two Maggi Masala Noodles","lines":[{"name":"Coca-Cola","size_label":"750 ml"},{"name":"Maggi Masala Noodles","quantity":2}],"bank":"sbi"}
+{"id":"p07","text":"ICICI card, Amul Milk 500 ml","lines":[{"name":"Amul Milk","size_label":"500 ml"}],"bank":"icici"}
+{"id":"p08","text":"I'm a Zomato Gold member. Cadbury Dairy Milk Silk 60 g","lines":[{"name":"Cadbury Dairy Milk Silk","size_label":"60 g"}],"memberships":["zomato"]}
+{"id":"p09","text":"Axis bank card holder, first order, 2 x Maggi Masala Noodles 70 g","lines":[{"name":"Maggi Masala Noodles","quantity":2,"size_label":"70 g"}],"bank":"axis","first_order":true}
+{"id":"p10","text":"Instamart One and Zepto Pass both, buying 1 L Amul Milk","lines":[{"name":"Amul Milk","size_label":"1 L"}],"memberships":["instamart","zepto"]}
+{"id":"p11","text":"Just a Coca-Cola","lines":[{"name":"Coca-Cola"}]}
+{"id":"p12","text":"five Maggi Masala Noodles","lines":[{"name":"Maggi Masala Noodles","quantity":5}]}
+{"id":"p13","text":"two Lay's Classic, one Coca-Cola 750 ml, and one Cadbury Dairy Milk Silk 60 g","lines":[{"name":"Lay's Classic","quantity":2},{"name":"Coca-Cola","size_label":"750 ml"},{"name":"Cadbury Dairy Milk Silk","size_label":"60 g"}]}
+{"id":"p14","text":"I don't have any card. Lay's Classic x2","lines":[{"name":"Lay's Classic","quantity":2}]}
+{"id":"p15","text":"not my first order. Coca-Cola 750 ml","lines":[{"name":"Coca-Cola","size_label":"750 ml"}]}
+{"id":"p16","text":"this is my very first order on the app, Amul Milk 1 L","lines":[{"name":"Amul Milk","size_label":"1 L"}],"first_order":true}
+{"id":"p17","text":"HDFC credit card, Swiggy One member, two Amul Milk 500 ml","lines":[{"name":"Amul Milk","quantity":2,"size_label":"500 ml"}],"bank":"hdfc","memberships":["swiggy"]}
+{"id":"p18","text":"paying by Kotak Mahindra card, Maggi Masala Noodles 70 g","lines":[{"name":"Maggi Masala Noodles","size_label":"70 g"}],"bank":"kotak"}
+{"id":"p19","text":"State Bank of India card. 1 Cadbury Dairy Milk Silk","lines":[{"name":"Cadbury Dairy Milk Silk"}],"bank":"sbi"}
+{"id":"p20","text":"ICICI Bank card and first order: 3 Lay's Classic 52 g","lines":[{"name":"Lay's Classic","quantity":3,"size_label":"52 g"}],"bank":"icici","first_order":true}
+{"id":"p21","text":"mujhe do Lay's Classic chahiye, HDFC card hai","lines":[{"name":"Lay's Classic","quantity":2}],"bank":"hdfc"}
+{"id":"p22","text":"Toing membership, Amul Milk 1 L, Axis card","lines":[{"name":"Amul Milk","size_label":"1 L"}],"bank":"axis","memberships":["toing"]}
+{"id":"p23","text":"Please order Coca-Cola 750 ml quantity 6","lines":[{"name":"Coca-Cola","quantity":6,"size_label":"750 ml"}]}
+{"id":"p24","text":"a pack of Maggi Masala Noodles and a bottle of Coca-Cola 750 ml","lines":[{"name":"Maggi Masala Noodles"},{"name":"Coca-Cola","size_label":"750 ml"}]}
+{"id":"p25","text":"Lay's Classic 52 g, Maggi Masala Noodles 70 g, Amul Milk 1 L, Coca-Cola 750 ml","lines":[{"name":"Lay's Classic","size_label":"52 g"},{"name":"Maggi Masala Noodles","size_label":"70 g"},{"name":"Amul Milk","size_label":"1 L"},{"name":"Coca-Cola","size_label":"750 ml"}]}
+{"id":"p26","text":"I have Zomato Gold and Swiggy One. Buy 2 Cadbury Dairy Milk Silk 60 g","lines":[{"name":"Cadbury Dairy Milk Silk","quantity":2,"size_label":"60 g"}],"memberships":["zomato","swiggy"]}
+{"id":"p27","text":"Amul Milk 500 ml x 3, first order, HDFC","lines":[{"name":"Amul Milk","quantity":3,"size_label":"500 ml"}],"bank":"hdfc","first_order":true}
+{"id":"p28","text":"no membership, no card, nothing. Just 2 Lay's Classic","lines":[{"name":"Lay's Classic","quantity":2}]}
+{"id":"p29","text":"I used to have Swiggy One but cancelled it. 1 Coca-Cola 750 ml","lines":[{"name":"Coca-Cola","size_label":"750 ml"}]}
+{"id":"p30","text":"My friend has an HDFC card but I pay by UPI. Amul Milk 1 L","lines":[{"name":"Amul Milk","size_label":"1 L"}]}
+{"id":"p31","text":"Zepto Pass active; first order on Instamart; 2 Maggi Masala Noodles 70 g","lines":[{"name":"Maggi Masala Noodles","quantity":2,"size_label":"70 g"}],"first_order":true,"memberships":["zepto"]}
+{"id":"p32","text":"Order a Cadbury Dairy Milk Silk 60 g, paying with Axis","lines":[{"name":"Cadbury Dairy Milk Silk","size_label":"60 g"}],"bank":"axis"}
+{"id":"p33","text":"2 packs of Amul Butter 100 g","lines":[{"name":"Amul Butter","quantity":2,"size_label":"100 g"}]}
+{"id":"p34","text":"Tata Salt 1 kg and Aashirvaad Atta 5 kg","lines":[{"name":"Tata Salt","size_label":"1 kg"},{"name":"Aashirvaad Atta","size_label":"5 kg"}]}
+{"id":"p35","text":"3 x Parle-G 800 g, HDFC","lines":[{"name":"Parle-G","quantity":3,"size_label":"800 g"}],"bank":"hdfc"}
+{"id":"p36","text":"Britannia Good Day 250 g, first order, ICICI card","lines":[{"name":"Britannia Good Day","size_label":"250 g"}],"bank":"icici","first_order":true}
+{"id":"p37","text":"Coca-Cola 2 L, Kotak card","lines":[{"name":"Coca-Cola","size_label":"2 L"}],"bank":"kotak"}
+{"id":"p38","text":"four Amul Milk 1 L packs, Swiggy One member","lines":[{"name":"Amul Milk","quantity":4,"size_label":"1 L"}],"memberships":["swiggy"]}
+{"id":"p39","text":"Kotak card, first order, Zomato Gold, 2 Lay's Classic 52 g","lines":[{"name":"Lay's Classic","quantity":2,"size_label":"52 g"}],"bank":"kotak","first_order":true,"memberships":["zomato"]}
+{"id":"p40","text":"Pepsi 750 ml and Lay's Classic","lines":[{"name":"Pepsi","size_label":"750 ml"},{"name":"Lay's Classic"}]}

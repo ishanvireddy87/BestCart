@@ -20,6 +20,19 @@ from bestcart.matching.embed import Embedder
 from bestcart.models import Listing
 
 RequestParser = Callable[[str], ParsedRequest]
+DEFAULT_PARSE_ATTEMPTS = 3
+
+
+class ParserUnavailable(ValueError):
+    """The parser could not be reached (a failed model call); retrying will not help."""
+
+
+def feedback_text(request_text: str, reason: str) -> str:
+    """The request again, with the reason the previous answer was rejected."""
+    return (
+        f"{request_text}\n\nYour previous answer was rejected: {reason}. "
+        "Answer again, fixing that. Only use what the request actually says."
+    )
 
 
 def build_graph(
@@ -30,15 +43,31 @@ def build_graph(
     per_platform: int = 10,
     min_score: float = DEFAULT_MIN_SCORE,
     min_coverage: float = DEFAULT_MIN_COVERAGE,
+    max_parse_attempts: int = DEFAULT_PARSE_ATTEMPTS,
     explainer: Explainer = template_explainer,
 ) -> Any:
-    """Compile parse -> search -> match -> price -> rank. A parse failure ends the run early."""
+    """Compile parse -> search -> match -> price -> rank -> explain; parse retries are capped."""
+    if max_parse_attempts < 1:
+        raise ValueError("max_parse_attempts must be at least 1")
 
     def parse(state: AgentState) -> dict[str, Any]:
-        try:
-            return {"parsed": parser(state["request_text"])}
-        except ValueError as exc:
-            return {"error": f"could not parse the request: {exc}"}
+        text = state["request_text"]
+        warnings = list(state.get("warnings", []))
+        reason = ""
+        for attempt in range(1, max_parse_attempts + 1):
+            try:
+                return {"parsed": parser(text), "warnings": warnings}
+            except ParserUnavailable as exc:
+                return {"error": f"could not parse the request: {exc}", "warnings": warnings}
+            except ValueError as exc:
+                reason = str(exc)
+                if attempt < max_parse_attempts:
+                    warnings.append(f"parse attempt {attempt} rejected ({reason}); retrying")
+                    text = feedback_text(state["request_text"], reason)
+        return {
+            "error": f"could not parse the request after {max_parse_attempts} attempts: {reason}",
+            "warnings": warnings,
+        }
 
     def search(state: AgentState) -> dict[str, Any]:
         candidates: list[dict[str, list[Listing]]] = []
@@ -52,7 +81,7 @@ def build_graph(
                     found[name] = []
                     warnings.append(f"{name}: {exc}")
             candidates.append(found)
-        return {"candidates": candidates, "warnings": warnings}
+        return {"candidates": candidates, "warnings": [*state.get("warnings", []), *warnings]}
 
     def match(state: AgentState) -> dict[str, Any]:
         lines = state["parsed"].lines
