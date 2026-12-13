@@ -1,11 +1,12 @@
 """The agent graph. Nodes are plain functions; parser, adapters and embedder are injected."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from datetime import date
 from typing import Any
 
 from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
 
 from bestcart.adapters.base import AdapterError, PlatformAdapter
 from bestcart.agent.explain import (
@@ -17,13 +18,14 @@ from bestcart.agent.explain import (
 )
 from bestcart.agent.match import DEFAULT_MIN_COVERAGE, DEFAULT_MIN_SCORE, match_line
 from bestcart.agent.rank import cart_for_request, price_platform, rank_results
-from bestcart.agent.state import AgentState, ParsedRequest
+from bestcart.agent.state import AgentState, BasketLine, LineMatch, ParsedRequest
 from bestcart.matching.embed import Embedder
 from bestcart.models import Listing
 
 RequestParser = Callable[[str], ParsedRequest]
 DEFAULT_PARSE_ATTEMPTS = 3
 DEFAULT_MAX_STEPS = 12
+SKIP_WORD = "skip"
 DEFAULT_MAX_LOOKUPS = 60  # items x platforms searched in one run
 
 
@@ -50,28 +52,93 @@ STEPS = (
 )
 
 
-def next_step(state: AgentState) -> str:
+def unmatched_indexes(matches: Sequence[LineMatch]) -> list[int]:
+    """Positions of basket lines that no platform has an acceptable listing for."""
+    return [index for index, match in enumerate(matches) if match.anchor_platform is None]
+
+
+def _needs_clarification(state: AgentState, limit: int) -> bool:
+    if limit <= 0 or state.get("clarifications", 0) >= limit:
+        return False
+    return bool(unmatched_indexes(state["matches"]))
+
+
+def next_step(state: AgentState, max_clarifications: int = 0) -> str:
     """Pick the next node from the state: end on an error, else the first unfinished step."""
     if "error" in state:
         return "end"
     for key, node in STEPS:
-        if key not in state:
+        if state.get(key) is None:
             return node
+        if key == "matches" and _needs_clarification(state, max_clarifications):
+            return "clarify"
     return "end"
 
 
-def run_agent(
-    graph: Any, request_text: str, as_of: date, *, max_steps: int = DEFAULT_MAX_STEPS
+def merge_warnings(existing: Sequence[str], new: Sequence[str]) -> list[str]:
+    """Existing warnings followed by the new ones, without repeats."""
+    merged = list(existing)
+    merged.extend(warning for warning in new if warning not in merged)
+    return merged
+
+
+def suggestions(found: Mapping[str, Sequence[Listing]], limit: int = 5) -> list[str]:
+    """Distinct names of the available listings found for a line, as options to offer."""
+    names: list[str] = []
+    for platform in sorted(found):
+        for listing in found[platform]:
+            if listing.available and listing.name not in names:
+                names.append(listing.name)
+    return names[:limit]
+
+
+def _config(thread_id: str | None, max_steps: int) -> dict[str, Any]:
+    config: dict[str, Any] = {"recursion_limit": max_steps}
+    if thread_id is not None:
+        config["configurable"] = {"thread_id": thread_id}
+    return config
+
+
+def _finish(graph: Any, result: dict[str, Any], config: dict[str, Any]) -> dict[str, Any]:
+    """Drop LangGraph's marker and, if the run is paused, add the pending question."""
+    result = {key: value for key, value in result.items() if key != "__interrupt__"}
+    pending: list[Any] = []
+    if "configurable" in config:
+        snapshot = graph.get_state(config)
+        if snapshot.next:
+            pending = [item.value for task in snapshot.tasks for item in task.interrupts]
+    return {**result, "question": pending[0]} if pending else result
+
+
+def _invoke(
+    graph: Any, payload: Any, config: dict[str, Any], base: dict[str, Any]
 ) -> dict[str, Any]:
-    """Run the graph with a step limit; an overrun becomes an error, not an exception."""
     try:
-        return graph.invoke(
-            {"request_text": request_text, "as_of": as_of},
-            config={"recursion_limit": max_steps},
-        )
+        result = graph.invoke(payload, config=config)
     except GraphRecursionError:
-        message = f"stopped after {max_steps} steps without finishing"
-        return {"request_text": request_text, "as_of": as_of, "error": message}
+        steps = config["recursion_limit"]
+        return {**base, "error": f"stopped after {steps} steps without finishing"}
+    return _finish(graph, result, config)
+
+
+def run_agent(
+    graph: Any,
+    request_text: str,
+    as_of: date,
+    *,
+    max_steps: int = DEFAULT_MAX_STEPS,
+    thread_id: str | None = None,
+) -> dict[str, Any]:
+    """Run the graph with a step limit. A paused run returns a "question" to answer."""
+    start = {"request_text": request_text, "as_of": as_of}
+    return _invoke(graph, start, _config(thread_id, max_steps), start)
+
+
+def resume_agent(
+    graph: Any, thread_id: str, answer: str, *, max_steps: int = DEFAULT_MAX_STEPS
+) -> dict[str, Any]:
+    """Continue a paused run with the user's answer."""
+    return _invoke(graph, Command(resume=answer), _config(thread_id, max_steps), {})
 
 
 def build_graph(
@@ -85,10 +152,16 @@ def build_graph(
     max_lookups: int = DEFAULT_MAX_LOOKUPS,
     max_parse_attempts: int = DEFAULT_PARSE_ATTEMPTS,
     explainer: Explainer = template_explainer,
+    max_clarifications: int = 0,
+    checkpointer: Any | None = None,
 ) -> Any:
     """Compile parse -> search -> match -> price -> rank -> explain; parse retries are capped."""
     if max_parse_attempts < 1:
         raise ValueError("max_parse_attempts must be at least 1")
+    if max_clarifications < 0:
+        raise ValueError("max_clarifications must not be negative")
+    if max_clarifications > 0 and checkpointer is None:
+        raise ValueError("clarification needs a checkpointer to pause and resume")
 
     def parse(state: AgentState) -> dict[str, Any]:
         text = state["request_text"]
@@ -124,7 +197,8 @@ def build_graph(
                     found[name] = []
                     warnings.append(f"{name}: {exc}")
             candidates.append(found)
-        return {"candidates": candidates, "warnings": [*state.get("warnings", []), *warnings]}
+        merged = merge_warnings(state.get("warnings", []), warnings)
+        return {"candidates": candidates, "warnings": merged}
 
     def match(state: AgentState) -> dict[str, Any]:
         lines = state["parsed"].lines
@@ -139,7 +213,42 @@ def build_graph(
             for name, adapter in sorted(adapters.items())
         ]
         problems = [f"{r.platform}: {r.problem}" for r in results if r.problem]
-        return {"results": results, "warnings": [*state.get("warnings", []), *problems]}
+        merged = merge_warnings(state.get("warnings", []), problems)
+        return {"results": results, "warnings": merged}
+
+    def clarify(state: AgentState) -> dict[str, Any]:
+        parsed = state["parsed"]
+        index = unmatched_indexes(state["matches"])[0]
+        line = parsed.lines[index]
+        answer = interrupt(
+            {
+                "question": f'I could not find "{line.name}" on any platform. What did you mean?',
+                "line": line.name,
+                "options": suggestions(state["candidates"][index]),
+                "skip": SKIP_WORD,
+            }
+        )
+        reply = str(answer).strip()
+        warnings = list(state.get("warnings", []))
+        update: dict[str, Any] = {
+            "clarifications": state.get("clarifications", 0) + 1,
+            "candidates": None,
+            "matches": None,
+            "results": None,
+            "ranking": None,
+        }
+        if not reply or reply.casefold() == SKIP_WORD:
+            kept = tuple(item for i, item in enumerate(parsed.lines) if i != index)
+            warnings.append(f'skipped "{line.name}" at your request')
+            if not kept:
+                return {"error": "no items left to compare after skipping", "warnings": warnings}
+            update["parsed"] = parsed.model_copy(update={"lines": kept})
+        else:
+            renamed = BasketLine(name=reply, quantity=line.quantity, size_label=line.size_label)
+            lines = tuple(renamed if i == index else item for i, item in enumerate(parsed.lines))
+            update["parsed"] = parsed.model_copy(update={"lines": lines})
+        update["warnings"] = warnings
+        return update
 
     def rank(state: AgentState) -> dict[str, Any]:
         return {"ranking": rank_results(state["results"])}
@@ -159,10 +268,14 @@ def build_graph(
             text, source = template_explainer(facts), "template"
         return {"explanation": text, "explanation_source": source, "warnings": warnings}
 
+    def route(state: AgentState) -> str:
+        return next_step(state, max_clarifications)
+
     nodes = {
         "parse": parse,
         "search": search,
         "match": match,
+        "clarify": clarify,
         "price": price,
         "rank": rank,
         "explain": explain,
@@ -171,7 +284,7 @@ def build_graph(
     graph = StateGraph(AgentState)
     for name, node in nodes.items():
         graph.add_node(name, node)
-    graph.add_conditional_edges(START, next_step, destinations)
+    graph.add_conditional_edges(START, route, destinations)
     for name in nodes:
-        graph.add_conditional_edges(name, next_step, destinations)
-    return graph.compile()
+        graph.add_conditional_edges(name, route, destinations)
+    return graph.compile(checkpointer=checkpointer)

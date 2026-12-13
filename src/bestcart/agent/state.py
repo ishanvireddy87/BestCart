@@ -64,3 +64,4 @@ class AgentState(TypedDict, total=False):
     explanation_source: str
     warnings: list[str]
     error: str
+    clarifications: int
