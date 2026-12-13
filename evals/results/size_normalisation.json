@@ -1,0 +1,39 @@
+{
+  "string_only": {
+    "threshold": 0.625,
+    "precision": 1.0,
+    "recall": 0.891,
+    "f1": 0.943,
+    "counts": {
+      "tp": 41,
+      "fp": 0,
+      "fn": 5,
+      "tn": 85
+    }
+  },
+  "string_size_normalised": {
+    "threshold": 0.7142857142857143,
+    "precision": 1.0,
+    "recall": 0.957,
+    "f1": 0.978,
+    "counts": {
+      "tp": 44,
+      "fp": 0,
+      "fn": 2,
+      "tn": 85
+    }
+  },
+  "string_plus_rules": {
+    "threshold": 0.4,
+    "precision": 0.793,
+    "recall": 1.0,
+    "f1": 0.885,
+    "counts": {
+      "tp": 46,
+      "fp": 12,
+      "fn": 0,
+      "tn": 73
+    }
+  },
+  "note": "SYNTHETIC pairs; threshold tuned on train only, scored once on test"
+}
