@@ -1,8 +1,10 @@
 """The agent graph. Nodes are plain functions; parser, adapters and embedder are injected."""
 
 from collections.abc import Callable, Mapping
+from datetime import date
 from typing import Any
 
+from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 
 from bestcart.adapters.base import AdapterError, PlatformAdapter
@@ -21,6 +23,8 @@ from bestcart.models import Listing
 
 RequestParser = Callable[[str], ParsedRequest]
 DEFAULT_PARSE_ATTEMPTS = 3
+DEFAULT_MAX_STEPS = 12
+DEFAULT_MAX_LOOKUPS = 60  # items x platforms searched in one run
 
 
 class ParserUnavailable(ValueError):
@@ -35,6 +39,41 @@ def feedback_text(request_text: str, reason: str) -> str:
     )
 
 
+# Each step and the state key it produces; the router runs the first step whose key is missing.
+STEPS = (
+    ("parsed", "parse"),
+    ("candidates", "search"),
+    ("matches", "match"),
+    ("results", "price"),
+    ("ranking", "rank"),
+    ("explanation", "explain"),
+)
+
+
+def next_step(state: AgentState) -> str:
+    """Pick the next node from the state: end on an error, else the first unfinished step."""
+    if "error" in state:
+        return "end"
+    for key, node in STEPS:
+        if key not in state:
+            return node
+    return "end"
+
+
+def run_agent(
+    graph: Any, request_text: str, as_of: date, *, max_steps: int = DEFAULT_MAX_STEPS
+) -> dict[str, Any]:
+    """Run the graph with a step limit; an overrun becomes an error, not an exception."""
+    try:
+        return graph.invoke(
+            {"request_text": request_text, "as_of": as_of},
+            config={"recursion_limit": max_steps},
+        )
+    except GraphRecursionError:
+        message = f"stopped after {max_steps} steps without finishing"
+        return {"request_text": request_text, "as_of": as_of, "error": message}
+
+
 def build_graph(
     parser: RequestParser,
     adapters: Mapping[str, PlatformAdapter],
@@ -43,6 +82,7 @@ def build_graph(
     per_platform: int = 10,
     min_score: float = DEFAULT_MIN_SCORE,
     min_coverage: float = DEFAULT_MIN_COVERAGE,
+    max_lookups: int = DEFAULT_MAX_LOOKUPS,
     max_parse_attempts: int = DEFAULT_PARSE_ATTEMPTS,
     explainer: Explainer = template_explainer,
 ) -> Any:
@@ -70,6 +110,9 @@ def build_graph(
         }
 
     def search(state: AgentState) -> dict[str, Any]:
+        lookups = len(state["parsed"].lines) * len(adapters)
+        if lookups > max_lookups:
+            return {"error": f"too many lookups: {lookups} (limit {max_lookups})"}
         candidates: list[dict[str, list[Listing]]] = []
         warnings: list[str] = []
         for line in state["parsed"].lines:
@@ -116,21 +159,19 @@ def build_graph(
             text, source = template_explainer(facts), "template"
         return {"explanation": text, "explanation_source": source, "warnings": warnings}
 
-    def after_parse(state: AgentState) -> str:
-        return "end" if "error" in state else "search"
-
+    nodes = {
+        "parse": parse,
+        "search": search,
+        "match": match,
+        "price": price,
+        "rank": rank,
+        "explain": explain,
+    }
+    destinations = {name: name for name in nodes} | {"end": END}
     graph = StateGraph(AgentState)
-    graph.add_node("parse", parse)
-    graph.add_node("search", search)
-    graph.add_node("match", match)
-    graph.add_node("price", price)
-    graph.add_node("rank", rank)
-    graph.add_edge(START, "parse")
-    graph.add_conditional_edges("parse", after_parse, {"end": END, "search": "search"})
-    graph.add_edge("search", "match")
-    graph.add_edge("match", "price")
-    graph.add_edge("price", "rank")
-    graph.add_node("explain", explain)
-    graph.add_edge("rank", "explain")
-    graph.add_edge("explain", END)
+    for name, node in nodes.items():
+        graph.add_node(name, node)
+    graph.add_conditional_edges(START, next_step, destinations)
+    for name in nodes:
+        graph.add_conditional_edges(name, next_step, destinations)
     return graph.compile()
