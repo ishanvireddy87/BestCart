@@ -4,7 +4,7 @@ Amounts are integer paise (1 INR = 100 paise) and rates are integer basis points
 (1 bp = 0.01%), so every price calculation is exact and reproducible. No floats.
 """
 
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Annotated
 
 from pydantic import Field
@@ -33,6 +33,27 @@ def rupees(amount: str | int) -> int:
     if paise != paise.to_integral_value():
         raise ValueError(f"{amount!r} has more than 2 decimal places")
     return int(paise)
+
+
+def _hundredths(text: str) -> int:
+    """Read a decimal number from text and return it times 100, rounded half up."""
+    try:
+        value = Decimal(text.replace(",", "").strip())
+    except InvalidOperation:
+        raise ValueError(f"not a valid number: {text!r}") from None
+    if not value.is_finite():
+        raise ValueError(f"not a finite number: {text!r}")
+    return int((value * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
+
+
+def paise_from_text(text: str) -> int:
+    """Read a rupee amount found in text, such as "1,299.50", as integer paise."""
+    return _hundredths(text)
+
+
+def bps_from_percent(text: str) -> int:
+    """Read a percentage found in text, such as "12.5", as basis points (1250)."""
+    return _hundredths(text)
 
 
 def percent_of(amount_paise: int, rate_bps: int) -> int:

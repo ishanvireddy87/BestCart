@@ -10,6 +10,7 @@ from collections.abc import Callable, Sequence
 
 from bestcart.agent.state import PlatformResult
 from bestcart.models import DomainModel
+from bestcart.money import paise_from_text
 from bestcart.pricing import CostBreakdown
 
 
@@ -64,7 +65,9 @@ _NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 
 def rupees(paise: int) -> str:
-    return f"Rs {paise / 100:.2f}"
+    whole, fraction = divmod(abs(paise), 100)
+    sign = "-" if paise < 0 else ""
+    return f"Rs {sign}{whole}.{fraction:02d}"
 
 
 def _platform_facts(result: PlatformResult, breakdown: CostBreakdown) -> PlatformFacts:
@@ -162,7 +165,7 @@ def template_explainer(facts: ExplanationFacts) -> str:
 
 
 def _paise(token: str) -> int:
-    return round(float(token.replace(",", "")) * 100)
+    return paise_from_text(token)
 
 
 def _numbers_in(text: str) -> set[int]:

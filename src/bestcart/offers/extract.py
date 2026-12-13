@@ -9,6 +9,7 @@ import re
 from datetime import date
 
 from bestcart.models import FeeKind, Offer
+from bestcart.money import bps_from_percent
 
 
 class ExtractionError(ValueError):
@@ -125,7 +126,7 @@ def extract_offer(text: str) -> Offer:
     return Offer(
         code=code[1],
         kind=kind,
-        percent_bps=round(float(percent[1]) * 100) if percent else None,
+        percent_bps=bps_from_percent(percent[1]) if percent else None,
         flat_paise=_paise(flat[1]) if flat else None,
         max_discount_paise=_paise(cap[1]) if cap else None,
         min_order_paise=_paise(minimum[1] or minimum[2]) if minimum else 0,
