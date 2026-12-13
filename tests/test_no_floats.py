@@ -14,6 +14,8 @@ MONEY_FILES = [
     "agent/rank.py",
     "offers/extract.py",
     "realdata/instamart.py",
+    "api/schemas.py",
+    "api/app.py",
 ]
 FLOATY = re.compile(r"float\(|(?<!/)/\s*100\b|:\.\d+f")
 

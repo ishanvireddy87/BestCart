@@ -1,0 +1,207 @@
+"""The BestCart HTTP API.
+
+Run it with: uvicorn bestcart.api.app:create_app --factory
+Everything the app needs is passed in through `Deps`, so tests use a scripted parser and
+fixture platforms, and a real run reads the configured model from `.env`.
+"""
+
+import uuid
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from datetime import date
+from typing import Any
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
+
+from bestcart.adapters.base import PlatformAdapter
+from bestcart.agent.checkpoint import memory_checkpointer
+from bestcart.agent.explain import template_explainer
+from bestcart.agent.graph import RequestParser, build_graph, resume_agent, run_agent
+from bestcart.agent.llm import build_llm, claude_parser, make_explainer
+from bestcart.agent.state import PlatformResult
+from bestcart.api.schemas import (
+    AnswerRequest,
+    CompareRequest,
+    CompareResponse,
+    DataOut,
+    DiscountOut,
+    FeeOut,
+    PlatformInfo,
+    PlatformOut,
+    SkippedOut,
+)
+from bestcart.matching.embed import Embedder, SentenceTransformerEmbedder
+from bestcart.sources import build_adapters
+
+
+class ModelNotConfigured(Exception):
+    """No language model could be built from the environment."""
+
+
+@dataclass
+class Deps:
+    """Everything the API needs. `parser=None` means: build the configured model on first use."""
+
+    adapters: Mapping[str, PlatformAdapter]
+    embedder: Embedder
+    parser: RequestParser | None = None
+    explainer: Any = None
+    today: Callable[[], date] = date.today
+    new_id: Callable[[], str] = lambda: uuid.uuid4().hex
+
+
+def default_deps() -> Deps:
+    return Deps(adapters=build_adapters(), embedder=SentenceTransformerEmbedder())
+
+
+def question_parts(question: Any) -> tuple[str, tuple[str, ...]]:
+    """The question text and answer options, whether the graph gave a dict or plain text."""
+    if isinstance(question, Mapping):
+        options = tuple(str(option) for option in question.get("options", ()))
+        return str(question.get("question", "")), options
+    return str(question), ()
+
+
+def to_platform(result: PlatformResult) -> PlatformOut:
+    breakdown = result.breakdown
+    if breakdown is None:
+        return PlatformOut(
+            platform=result.platform,
+            synthetic=result.synthetic,
+            complete=False,
+            missing=result.missing,
+            problem=result.problem,
+        )
+    return PlatformOut(
+        platform=result.platform,
+        synthetic=result.synthetic,
+        complete=result.complete,
+        total_paise=result.total_paise,
+        items_subtotal_paise=breakdown.items_subtotal_paise,
+        fees_total_paise=breakdown.fees_total_paise,
+        discounts_total_paise=breakdown.discounts_total_paise,
+        fees=tuple(
+            FeeOut(
+                kind=str(line.kind),
+                listed_paise=line.listed_paise,
+                charged_paise=line.charged_paise,
+                waived_reason=line.waived_reason,
+            )
+            for line in breakdown.fee_lines
+        ),
+        discounts=tuple(
+            DiscountOut(code=line.code, kind=str(line.kind), amount_paise=line.amount_paise)
+            for line in breakdown.discount_lines
+        ),
+        skipped_offers=tuple(
+            SkippedOut(code=skipped.code, reason=skipped.reason)
+            for skipped in breakdown.skipped_offers
+        ),
+        missing=result.missing,
+        problem=result.problem,
+    )
+
+
+def data_labels(ranking: list[PlatformResult]) -> DataOut:
+    live = sorted(r.platform for r in ranking if not r.synthetic)
+    synthetic = sorted(r.platform for r in ranking if r.synthetic)
+    return DataOut(live=tuple(live), synthetic=tuple(synthetic))
+
+
+class Service:
+    """Runs comparisons and remembers which runs are waiting for an answer."""
+
+    def __init__(self, deps: Deps) -> None:
+        self.deps = deps
+        self._graph: Any = None
+        self._pending: set[str] = set()
+
+    def graph(self) -> Any:
+        if self._graph is None:
+            adapters = dict(self.deps.adapters)
+            if self.deps.parser is None:
+                try:
+                    llm = build_llm()
+                except (RuntimeError, ImportError, ValueError) as exc:
+                    raise ModelNotConfigured(str(exc)) from exc
+                parser = claude_parser(llm, sorted(adapters))
+                explainer = self.deps.explainer or make_explainer(llm)
+            else:
+                parser = self.deps.parser
+                explainer = self.deps.explainer or template_explainer
+            self._graph = build_graph(
+                parser,
+                adapters,
+                self.deps.embedder,
+                explainer=explainer,
+                max_clarifications=1,
+                checkpointer=memory_checkpointer(),
+            )
+        return self._graph
+
+    def compare(self, text: str, as_of: date | None) -> CompareResponse:
+        graph = self.graph()
+        thread = self.deps.new_id()
+        result = run_agent(graph, text, as_of or self.deps.today(), thread_id=thread)
+        return self._respond(thread, result)
+
+    def answer(self, thread: str, answer: str) -> CompareResponse:
+        if thread not in self._pending:
+            raise HTTPException(status_code=404, detail="no run is waiting for an answer")
+        result = resume_agent(self.graph(), thread, answer)
+        return self._respond(thread, result)
+
+    def _respond(self, thread: str, result: dict[str, Any]) -> CompareResponse:
+        warnings = tuple(result.get("warnings", ()))
+        if "error" in result:
+            self._pending.discard(thread)
+            return CompareResponse(status="error", error=result["error"], warnings=warnings)
+        if "question" in result:
+            self._pending.add(thread)
+            text, options = question_parts(result["question"])
+            return CompareResponse(
+                status="needs_clarification",
+                thread_id=thread,
+                question=text,
+                options=options,
+                warnings=warnings,
+            )
+        self._pending.discard(thread)
+        ranking = result["ranking"]
+        return CompareResponse(
+            status="done",
+            ranking=tuple(to_platform(item) for item in ranking),
+            explanation=result.get("explanation"),
+            explanation_source=result.get("explanation_source"),
+            warnings=warnings,
+            data=data_labels(ranking),
+        )
+
+
+def create_app(deps: Deps | None = None) -> FastAPI:
+    service = Service(deps or default_deps())
+    app = FastAPI(title="BestCart", version="0.1.0")
+
+    @app.exception_handler(ModelNotConfigured)
+    def model_not_configured(request: Request, exc: ModelNotConfigured) -> JSONResponse:
+        return JSONResponse(status_code=503, content={"detail": f"model not configured: {exc}"})
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get("/platforms")
+    def platforms() -> list[PlatformInfo]:
+        adapters = service.deps.adapters
+        return [PlatformInfo(platform=n, synthetic=adapters[n].synthetic) for n in sorted(adapters)]
+
+    @app.post("/compare")
+    def compare(body: CompareRequest) -> CompareResponse:
+        return service.compare(body.request_text, body.as_of)
+
+    @app.post("/compare/{thread_id}/answer")
+    def answer(thread_id: str, body: AnswerRequest) -> CompareResponse:
+        return service.answer(thread_id, body.answer)
+
+    return app

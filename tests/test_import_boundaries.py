@@ -23,6 +23,7 @@ ALLOWED: dict[str, set[str]] = {
     "realdata": {"adapters", "config", "models", "mcp_client"},
     "agent": {"adapters", "matching", "models", "money", "offers", "pricing"},
     "sources": {"adapters", "config", "realdata"},
+    "api": {"adapters", "agent", "config", "matching", "models", "money", "pricing", "sources"},
 }
 
 
