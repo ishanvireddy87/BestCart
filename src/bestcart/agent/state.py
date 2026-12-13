@@ -33,6 +33,7 @@ class LineMatch(DomainModel):
     anchor_platform: str | None = None
     listings: dict[str, Listing | None]
     scores: dict[str, float] = Field(default_factory=dict)
+    ambiguous: tuple[str, ...] = ()  # platforms left out because two variants near-tied
 
 
 class PlatformResult(DomainModel):

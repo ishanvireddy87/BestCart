@@ -117,6 +117,7 @@ def match_line(
     anchor_text = listing_text(anchor.name, anchor.size_label)
     listings: dict[str, Listing | None] = {anchor_platform: anchor}
     scores = {anchor_platform: anchor_score}
+    ambiguous: list[str] = []
     for platform in platforms:
         if platform == anchor_platform:
             continue
@@ -128,14 +129,17 @@ def match_line(
             and compatible(anchor_attrs, _attributes(listing), strict_brand=True)
         ]
         best = _ranked(embedder, anchor_text, options)
-        if best and best[0][2] >= min_score and not _ambiguous(anchor, best, margin):
-            listings[platform] = best[0][1]
-            scores[platform] = best[0][2]
-        else:
-            listings[platform] = None
+        listings[platform] = None
+        if best and best[0][2] >= min_score:
+            if _ambiguous(anchor, best, margin):
+                ambiguous.append(platform)
+            else:
+                listings[platform] = best[0][1]
+                scores[platform] = best[0][2]
     return LineMatch(
         line=line,
         anchor_platform=anchor_platform,
         listings={platform: listings[platform] for platform in platforms},
         scores=scores,
+        ambiguous=tuple(ambiguous),
     )

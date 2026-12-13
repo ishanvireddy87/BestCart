@@ -204,7 +204,12 @@ def build_graph(
         lines = state["parsed"].lines
         pairs = zip(lines, state["candidates"], strict=True)
         matches = [match_line(line, c, embedder, min_score, min_coverage) for line, c in pairs]
-        return {"matches": matches}
+        notes = [
+            f'{platform}: left out for "{m.line.name}" because two similar variants tied'
+            for m in matches
+            for platform in m.ambiguous
+        ]
+        return {"matches": matches, "warnings": merge_warnings(state.get("warnings", []), notes)}
 
     def price(state: AgentState) -> dict[str, Any]:
         cart = cart_for_request(state["parsed"], state["as_of"])
