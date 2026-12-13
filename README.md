@@ -286,23 +286,31 @@ python evals\offers_end_to_end.py
 
 Limitations: synthetic corpus and templated queries; one author for data and extractor; no confidence intervals; real offer text (Step 7 screenshots) is the open test.
 
-## Agent (LangGraph)
+## Step 6: The agent (LangGraph)
 
-The agent parses a request, fetches listings from every platform, matches products,
-attaches offers, prices the basket deterministically and ranks platforms by landed cost.
-Only the parse and explanation steps use an LLM. All money is integer paise.
+The agent turns one sentence into a ranked, explained comparison. The language model only
+reads and explains. Every amount is computed by the pricing engine in integer paise.
 
 Pipeline: parse -> fetch -> match -> offers -> price -> rank -> explain
 
-- **Explanations are verified.** Every amount in the explanation must appear in the
-  deterministic breakdown. If it doesn't, the graph falls back to a template explanation.
-- **Tests:** 493 passing, 100% coverage. Tests use fake LLMs and need no API key.
-- **Live parse evaluation:** pending (needs `ANTHROPIC_API_KEY`). No accuracy number is
-  claimed yet.
-- **Data:** all current results use clearly labelled synthetic data. Savings figures are
+How it behaves:
+
+- **Parse retries.** If the model's basket fails validation, the parse is retried with the
+  validation error fed back to it. The number of retries is capped.
+- **Router and limits.** A router node decides which step runs next. The run has a step limit
+  and a lookup budget, so it cannot loop forever or make unbounded calls.
+- **Clarification.** When the request is missing something the engine needs, the graph pauses
+  (an interrupt, saved by a checkpointer), asks the user, and resumes with the answer.
+- **Verified explanations.** Every amount in the explanation must appear in the engine's
+  breakdown. If one does not, the graph falls back to a template explanation.
+- **Labels.** Listings and quotes carry a `synthetic` flag, so fixture data cannot be mistaken
+  for real data.
+
+### Status
+
+- **Tests:** 745 passing. They use fake language models and need no API key.
+- **Live parse evaluation:** the code (`evals/parse_live.py`) and 40 labelled requests are in the repo.
+  The measured accuracy is pending a run with an Anthropic key, so no accuracy figure is
+  claimed here.
+- **Data:** all results so far use clearly labelled synthetic data. Savings figures are
   synthetic, not real-world.
-
-### Running the live check
-
-    copy .env.example .env      # then set ANTHROPIC_API_KEY
-    python evals\llm_smoke.py

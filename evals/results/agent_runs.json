@@ -1,0 +1,14 @@
+{
+  "passed": 7,
+  "scenarios": 7,
+  "outcomes": {
+    "happy_path": "pass",
+    "missing_item": "pass",
+    "failing_platform": "pass",
+    "clarify_then_answer": "pass",
+    "clarify_then_skip": "pass",
+    "mixed_live_and_synthetic": "pass",
+    "step_limit": "pass"
+  },
+  "note": "SYNTHETIC fixtures; scripted parser; no model involved"
+}
