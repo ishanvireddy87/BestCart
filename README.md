@@ -288,29 +288,34 @@ Limitations: synthetic corpus and templated queries; one author for data and ext
 
 ## Step 6: The agent (LangGraph)
 
-The agent turns one sentence into a ranked, explained comparison. The language model only
-reads and explains. Every amount is computed by the pricing engine in integer paise.
+A request in plain language goes through one graph. Code does all the pricing and ranking. The language model only reads the request and phrases the explanation.
 
-Pipeline: parse -> fetch -> match -> offers -> price -> rank -> explain
+```text
+parse -> search -> match -> (clarify) -> price -> rank -> explain
+```
 
-How it behaves:
+- **Parse:** the model turns the request into a typed basket (items, quantities, sizes, bank, first order, memberships). A rejected parse is retried up to 3 times with the rejection reason fed back. A model outage is never retried.
+- **Search and match:** every platform is searched, then matching anchors on one concrete listing and aligns the others to it, using the Step 3 brand, size and pack vetoes. A platform with no acceptable match is left out, never forced. A margin rule (default 0.05, untuned) also leaves a platform unmatched when two different variants near-tie, for example Amul Vanilla against Amul Chocolate.
+- **Clarify:** if an item matches nowhere, the graph pauses with a question and the closest listings as options. The user can answer with a new name or `skip`. The run resumes from a checkpoint with the same thread id. The checkpointer allowlists the project's own state types, so it also works under LangGraph's strict loading.
+- **Price and rank:** the Step 1 engine computes each landed cost in integer paise. A platform missing an item or failing in its adapter is reported as not priced, never ranked.
+- **Explain:** the model writes from a fact sheet, and a verifier checks every amount against the engine's breakdown. An unfaithful explanation is replaced by a deterministic template, and the replacement is recorded as a warning.
+- **Guards:** a router with a step limit (12) and a lookup budget (60) stops runaway runs.
+- **Data labels:** every platform result carries a live or synthetic label from its adapter. A mixed ranking carries a data note, and the verifier rejects an explanation that hides the mix.
+- **Models:** `BESTCART_PROVIDER` selects `gemini` (free tier) or `anthropic`. Tests use stubs and need no key.
 
-- **Parse retries.** If the model's basket fails validation, the parse is retried with the
-  validation error fed back to it. The number of retries is capped.
-- **Router and limits.** A router node decides which step runs next. The run has a step limit
-  and a lookup budget, so it cannot loop forever or make unbounded calls.
-- **Clarification.** When the request is missing something the engine needs, the graph pauses
-  (an interrupt, saved by a checkpointer), asks the user, and resumes with the answer.
-- **Verified explanations.** Every amount in the explanation must appear in the engine's
-  breakdown. If one does not, the graph falls back to a template explanation.
-- **Labels.** Listings and quotes carry a `synthetic` flag, so fixture data cannot be mistaken
-  for real data.
+**Measured so far**
 
-### Status
+- **Whole-run scenarios:** 7 end-to-end scenarios run the real graph with a scripted parser and fake platforms: a happy path, a missing item, a failing platform, clarify-then-answer, clarify-then-skip, a mixed live/synthetic ranking, and the step limit. Every total is checked against the pricing engine computed directly. No model is involved, and the data is synthetic.
+- **Parse accuracy:** a labelled evaluation exists (40 hand-written requests, field-level scoring). The live number is **pending**: the free Gemini tier allows about 20 requests per day on the default model, so the run has not completed. No parse accuracy is claimed yet.
 
-- **Tests:** 745 passing. They use fake language models and need no API key.
-- **Live parse evaluation:** the code (`evals/parse_live.py`) and 40 labelled requests are in the repo.
-  The measured accuracy is pending a run with an Anthropic key, so no accuracy figure is
-  claimed here.
-- **Data:** all results so far use clearly labelled synthetic data. Savings figures are
-  synthetic, not real-world.
+**Limitations:** the 40 requests were written by the project author. The match threshold (0.5) and margin (0.05) are defaults and have not been tuned against the labelled pairs. All platform data is synthetic unless a real adapter is switched on.
+
+Reproduce:
+
+```powershell
+python evals\agent_runs.py
+python evals\agent_match_probe.py
+python evals\agent_rank_probe.py
+python evals\agent_clarify_probe.py "Amul Milk"
+python evals\parse_live.py
+```
