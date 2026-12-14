@@ -35,3 +35,5 @@ checkpoints/
 Thumbs.db
 
 evals/results/parse_cache.json
+
+bestcart.db

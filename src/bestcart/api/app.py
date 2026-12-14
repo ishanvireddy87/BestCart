@@ -9,10 +9,11 @@ import uuid
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import SQLAlchemyError
 
 from bestcart.adapters.base import PlatformAdapter
 from bestcart.agent.checkpoint import memory_checkpointer
@@ -31,6 +32,8 @@ from bestcart.api.schemas import (
     PlatformOut,
     SkippedOut,
 )
+from bestcart.db.records import ComparisonRecord, PlatformRecord
+from bestcart.db.store import HistoryStore, open_history
 from bestcart.matching.embed import Embedder, SentenceTransformerEmbedder
 from bestcart.sources import build_adapters
 
@@ -49,6 +52,7 @@ class Deps:
     explainer: Any = None
     today: Callable[[], date] = date.today
     new_id: Callable[[], str] = lambda: uuid.uuid4().hex
+    store: HistoryStore | None = None
 
 
 def default_deps() -> Deps:
@@ -109,13 +113,37 @@ def data_labels(ranking: list[PlatformResult]) -> DataOut:
     return DataOut(live=tuple(live), synthetic=tuple(synthetic))
 
 
+def to_record(text: str, as_of: date, response: CompareResponse) -> ComparisonRecord:
+    return ComparisonRecord(
+        request_text=text,
+        as_of=as_of,
+        explanation=response.explanation,
+        explanation_source=response.explanation_source,
+        warnings=response.warnings,
+        platforms=tuple(
+            PlatformRecord(
+                platform=p.platform,
+                synthetic=p.synthetic,
+                complete=p.complete,
+                total_paise=p.total_paise,
+                items_subtotal_paise=p.items_subtotal_paise,
+                fees_total_paise=p.fees_total_paise,
+                discounts_total_paise=p.discounts_total_paise,
+                missing=p.missing,
+                problem=p.problem,
+            )
+            for p in response.ranking
+        ),
+    )
+
+
 class Service:
-    """Runs comparisons and remembers which runs are waiting for an answer."""
+    """Runs comparisons, remembers runs waiting for an answer, and saves finished ones."""
 
     def __init__(self, deps: Deps) -> None:
         self.deps = deps
         self._graph: Any = None
-        self._pending: set[str] = set()
+        self._pending: dict[str, tuple[str, date]] = {}
 
     def graph(self) -> Any:
         if self._graph is None:
@@ -143,33 +171,53 @@ class Service:
     def compare(self, text: str, as_of: date | None) -> CompareResponse:
         graph = self.graph()
         thread = self.deps.new_id()
-        result = run_agent(graph, text, as_of or self.deps.today(), thread_id=thread)
-        return self._respond(thread, result)
+        day = as_of or self.deps.today()
+        result = run_agent(graph, text, day, thread_id=thread)
+        return self._respond(thread, result, text, day)
 
     def answer(self, thread: str, answer: str) -> CompareResponse:
         if thread not in self._pending:
             raise HTTPException(status_code=404, detail="no run is waiting for an answer")
+        text, day = self._pending[thread]
         result = resume_agent(self.graph(), thread, answer)
-        return self._respond(thread, result)
+        return self._respond(thread, result, text, day)
 
-    def _respond(self, thread: str, result: dict[str, Any]) -> CompareResponse:
+    def history(self, limit: int) -> list[ComparisonRecord]:
+        return self._store().recent(limit)
+
+    def history_item(self, comparison_id: int) -> ComparisonRecord:
+        record = self._store().get(comparison_id)
+        if record is None:
+            raise HTTPException(status_code=404, detail="no such comparison")
+        return record
+
+    def _store(self) -> HistoryStore:
+        if self.deps.store is None:
+            raise HTTPException(
+                status_code=503, detail="history is not set up; run: alembic upgrade head"
+            )
+        return self.deps.store
+
+    def _respond(
+        self, thread: str, result: dict[str, Any], text: str, day: date
+    ) -> CompareResponse:
         warnings = tuple(result.get("warnings", ()))
         if "error" in result:
-            self._pending.discard(thread)
+            self._pending.pop(thread, None)
             return CompareResponse(status="error", error=result["error"], warnings=warnings)
         if "question" in result:
-            self._pending.add(thread)
-            text, options = question_parts(result["question"])
+            self._pending[thread] = (text, day)
+            question, options = question_parts(result["question"])
             return CompareResponse(
                 status="needs_clarification",
                 thread_id=thread,
-                question=text,
+                question=question,
                 options=options,
                 warnings=warnings,
             )
-        self._pending.discard(thread)
+        self._pending.pop(thread, None)
         ranking = result["ranking"]
-        return CompareResponse(
+        response = CompareResponse(
             status="done",
             ranking=tuple(to_platform(item) for item in ranking),
             explanation=result.get("explanation"),
@@ -177,10 +225,25 @@ class Service:
             warnings=warnings,
             data=data_labels(ranking),
         )
+        return self._save(response, text, day)
+
+    def _save(self, response: CompareResponse, text: str, day: date) -> CompareResponse:
+        store = self.deps.store
+        if store is None:
+            return response
+        try:
+            history_id = store.save(to_record(text, day, response))
+        except SQLAlchemyError as exc:
+            note = f"history not saved: {exc.__class__.__name__}"
+            return response.model_copy(update={"warnings": (*response.warnings, note)})
+        return response.model_copy(update={"history_id": history_id})
 
 
 def create_app(deps: Deps | None = None) -> FastAPI:
-    service = Service(deps or default_deps())
+    if deps is None:
+        deps = default_deps()
+        deps.store = open_history()
+    service = Service(deps)
     app = FastAPI(title="BestCart", version="0.1.0")
 
     @app.exception_handler(ModelNotConfigured)
@@ -203,5 +266,13 @@ def create_app(deps: Deps | None = None) -> FastAPI:
     @app.post("/compare/{thread_id}/answer")
     def answer(thread_id: str, body: AnswerRequest) -> CompareResponse:
         return service.answer(thread_id, body.answer)
+
+    @app.get("/history")
+    def history(limit: Annotated[int, Query(ge=1, le=100)] = 20) -> list[ComparisonRecord]:
+        return service.history(limit)
+
+    @app.get("/history/{history_id}")
+    def history_item(history_id: int) -> ComparisonRecord:
+        return service.history_item(history_id)
 
     return app

@@ -16,6 +16,9 @@ MONEY_FILES = [
     "realdata/instamart.py",
     "api/schemas.py",
     "api/app.py",
+    "db/records.py",
+    "db/tables.py",
+    "db/store.py",
 ]
 FLOATY = re.compile(r"float\(|(?<!/)/\s*100\b|:\.\d+f")
 

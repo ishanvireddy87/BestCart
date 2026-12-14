@@ -75,3 +75,4 @@ class CompareResponse(DomainModel):
     question: str | None = None
     options: tuple[str, ...] = ()
     error: str | None = None
+    history_id: int | None = None
