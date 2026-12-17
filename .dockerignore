@@ -1,0 +1,22 @@
+# Secrets and local state must never enter an image.
+.env
+.env.*
+*.db
+chroma_db
+mlruns
+.git
+.github
+.cursor
+.venv
+__pycache__/
+*.pyc
+.pytest_cache
+.ruff_cache
+.coverage
+# Not needed at run time. README.md must stay: pyproject.toml names it as the readme.
+tests
+evals
+docs
+Makefile
+tasks.ps1
+.pre-commit-config.yaml

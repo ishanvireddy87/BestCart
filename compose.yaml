@@ -1,0 +1,32 @@
+name: bestcart
+
+services:
+  api:
+    build: .
+    image: bestcart:dev
+    ports:
+      # Loopback only: not reachable from other machines on your network.
+      - "127.0.0.1:8000:8000"
+    environment:
+      BESTCART_DATABASE_URL: sqlite:////data/bestcart.db
+      # Passed through from your shell or .env; blank means "not configured".
+      BESTCART_PROVIDER: ${BESTCART_PROVIDER:-}
+      BESTCART_MODEL: ${BESTCART_MODEL:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Real-data sources stay off in containers, whatever .env says.
+      BESTCART_ENABLE_SWIGGY_MCP: "false"
+      BESTCART_ENABLE_INSTAMART_MCP: "false"
+      BESTCART_ENABLE_SCREENSHOT_CAPTURE: "false"
+    volumes:
+      - bestcart-data:/data
+      - hf-cache:/cache/huggingface
+    command:
+      - sh
+      - -c
+      - alembic upgrade head && exec uvicorn bestcart.api.app:create_app --factory --host 0.0.0.0 --port 8000
+    restart: unless-stopped
+
+volumes:
+  bestcart-data:
+  hf-cache:
