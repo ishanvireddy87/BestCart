@@ -1,8 +1,9 @@
-# Windows-native task runner. Usage: .\tasks.ps1 <setup|lint|fmt|test|check>
+# Windows-native task runner. Usage: .\tasks.ps1 <setup|lint|fmt|test|check|eval> [-Full]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("setup", "lint", "fmt", "test", "check")]
-    [string]$Task = "check"
+    [ValidateSet("setup", "lint", "fmt", "test", "check", "eval")]
+    [string]$Task = "check",
+    [switch]$Full
 )
 
 $ErrorActionPreference = "Stop"
@@ -29,4 +30,11 @@ switch ($Task) {
     "fmt"   { Invoke-Step "ruff check --fix ."; Invoke-Step "ruff format ." }
     "test"  { Invoke-Step "pytest --cov" }
     "check" { & $PSCommandPath lint; & $PSCommandPath test }
+    "eval"  {
+        # Re-runs every measured result that needs no key and no network. -Full adds the
+        # embedding-model ablation, which loads the matching model.
+        $scripts = @("offers_extraction", "offers_end_to_end", "agent_runs", "size_normalisation_check", "trace_demo")
+        if ($Full) { $scripts += "offers_ablation" }
+        foreach ($script in $scripts) { Invoke-Step "python evals\$script.py" }
+    }
 }

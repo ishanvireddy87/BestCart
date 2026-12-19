@@ -31,6 +31,9 @@ jobs:
       - name: Test
         run: pytest --cov --cov-report=term-missing
 
+      - name: Re-run the measured results
+        run: make eval
+
   docker-build:
     runs-on: ubuntu-latest
     steps:
