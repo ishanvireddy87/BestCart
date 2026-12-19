@@ -8,7 +8,7 @@ would be created whatever the flags say.
 from collections.abc import Callable, Mapping
 
 from bestcart.adapters import AdapterError, PlatformAdapter, load_adapters
-from bestcart.config import Flags
+from bestcart.config import Flags, is_hosted
 from bestcart.realdata.factory import build_instamart
 
 # Platform name -> the flag that switches its real adapter on.
@@ -37,4 +37,8 @@ def build_adapters(
         if adapter.synthetic:
             raise AdapterError(f"the real adapter for {platform} reports synthetic=True")
         adapters[platform] = adapter
+    if is_hosted():
+        live = sorted(name for name, adapter in adapters.items() if not adapter.synthetic)
+        if live:
+            raise AdapterError(f"hosted mode is synthetic-only, but these are live: {live}")
     return adapters

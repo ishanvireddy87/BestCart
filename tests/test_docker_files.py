@@ -39,6 +39,12 @@ def test_compose_publishes_the_port_on_loopback_only() -> None:
     assert '"127.0.0.1:8000:8000"' in read("compose.yaml")
 
 
+def test_the_image_is_hosted_mode_and_migrates_on_start() -> None:
+    text = read("Dockerfile")
+    assert "BESTCART_ENV=hosted" in text
+    assert "alembic upgrade head" in text
+
+
 def test_the_container_does_not_run_as_root_and_ships_the_migrations() -> None:
     text = read("Dockerfile")
     assert "USER app" in text
