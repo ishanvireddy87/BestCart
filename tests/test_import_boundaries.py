@@ -35,6 +35,7 @@ ALLOWED: dict[str, set[str]] = {
         "sources",
     },
     "db": {"models", "money"},
+    "mcp_server": {"api", "db"},
 }
 
 

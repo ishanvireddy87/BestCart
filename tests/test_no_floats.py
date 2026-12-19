@@ -19,6 +19,8 @@ MONEY_FILES = [
     "db/records.py",
     "db/tables.py",
     "db/store.py",
+    "mcp_server/tools.py",
+    "mcp_server/server.py",
 ]
 FLOATY = re.compile(r"float\(|(?<!/)/\s*100\b|:\.\d+f")
 
