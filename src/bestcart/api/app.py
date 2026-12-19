@@ -36,6 +36,7 @@ from bestcart.db.records import ComparisonRecord, PlatformRecord
 from bestcart.db.store import HistoryStore, open_history
 from bestcart.matching.embed import Embedder, SentenceTransformerEmbedder
 from bestcart.sources import build_adapters
+from bestcart.tracing import Tracer, tracer_from_env
 
 
 class ModelNotConfigured(Exception):
@@ -53,10 +54,15 @@ class Deps:
     today: Callable[[], date] = date.today
     new_id: Callable[[], str] = lambda: uuid.uuid4().hex
     store: HistoryStore | None = None
+    tracer: Tracer | None = None
 
 
 def default_deps() -> Deps:
-    return Deps(adapters=build_adapters(), embedder=SentenceTransformerEmbedder())
+    return Deps(
+        adapters=build_adapters(),
+        embedder=SentenceTransformerEmbedder(),
+        tracer=tracer_from_env(),
+    )
 
 
 def question_parts(question: Any) -> tuple[str, tuple[str, ...]]:
@@ -165,6 +171,7 @@ class Service:
                 explainer=explainer,
                 max_clarifications=1,
                 checkpointer=memory_checkpointer(),
+                tracer=self.deps.tracer,
             )
         return self._graph
 

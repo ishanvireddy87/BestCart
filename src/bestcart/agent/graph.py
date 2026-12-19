@@ -1,10 +1,12 @@
 """The agent graph. Nodes are plain functions; parser, adapters and embedder are injected."""
 
+import uuid
 from collections.abc import Callable, Mapping, Sequence
 from datetime import date
 from typing import Any
 
-from langgraph.errors import GraphRecursionError
+from langchain_core.runnables import RunnableConfig
+from langgraph.errors import GraphInterrupt, GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
@@ -21,6 +23,7 @@ from bestcart.agent.rank import cart_for_request, price_platform, rank_results
 from bestcart.agent.state import AgentState, BasketLine, LineMatch, ParsedRequest
 from bestcart.matching.embed import Embedder
 from bestcart.models import Listing
+from bestcart.tracing import NullTracer, Tracer
 
 RequestParser = Callable[[str], ParsedRequest]
 DEFAULT_PARSE_ATTEMPTS = 3
@@ -93,17 +96,18 @@ def suggestions(found: Mapping[str, Sequence[Listing]], limit: int = 5) -> list[
 
 
 def _config(thread_id: str | None, max_steps: int) -> dict[str, Any]:
-    config: dict[str, Any] = {"recursion_limit": max_steps}
+    """Run settings. The trace id is the thread id when there is one, so a resume joins it."""
+    configurable = {"trace_id": thread_id or uuid.uuid4().hex}
     if thread_id is not None:
-        config["configurable"] = {"thread_id": thread_id}
-    return config
+        configurable["thread_id"] = thread_id
+    return {"recursion_limit": max_steps, "configurable": configurable}
 
 
 def _finish(graph: Any, result: dict[str, Any], config: dict[str, Any]) -> dict[str, Any]:
     """Drop LangGraph's marker and, if the run is paused, add the pending question."""
     result = {key: value for key, value in result.items() if key != "__interrupt__"}
     pending: list[Any] = []
-    if "configurable" in config:
+    if "thread_id" in config["configurable"]:
         snapshot = graph.get_state(config)
         if snapshot.next:
             pending = [item.value for task in snapshot.tasks for item in task.interrupts]
@@ -141,6 +145,40 @@ def resume_agent(
     return _invoke(graph, Command(resume=answer), _config(thread_id, max_steps), {})
 
 
+def _facts(update: dict[str, Any]) -> dict[str, Any]:
+    """Counts and labels worth recording for a step: never the request text or any prices."""
+    facts: dict[str, Any] = {}
+    for key, value in update.items():
+        if key == "parsed":
+            facts["lines"] = len(value.lines)
+        elif key == "error":
+            facts["failed"] = True
+        elif key == "explanation_source":
+            facts[key] = value
+        elif isinstance(value, list):
+            facts[f"{key}_count"] = len(value)
+    return facts
+
+
+def traced(
+    name: str, node: Callable[[AgentState], dict[str, Any]], tracer: Tracer
+) -> Callable[[AgentState, RunnableConfig], dict[str, Any]]:
+    """Wrap a node so each run of it is one span. With the NullTracer this changes nothing."""
+
+    def run(state: AgentState, config: RunnableConfig) -> dict[str, Any]:
+        trace_id = config.get("configurable", {}).get("trace_id", "")
+        with tracer.span(trace_id, name) as span:
+            try:
+                update = node(state)
+            except GraphInterrupt:
+                span.status = "paused"
+                raise
+            span.attrs.update(_facts(update))
+            return update
+
+    return run
+
+
 def build_graph(
     parser: RequestParser,
     adapters: Mapping[str, PlatformAdapter],
@@ -154,6 +192,7 @@ def build_graph(
     explainer: Explainer = template_explainer,
     max_clarifications: int = 0,
     checkpointer: Any | None = None,
+    tracer: Tracer | None = None,
 ) -> Any:
     """Compile parse -> search -> match -> price -> rank -> explain; parse retries are capped."""
     if max_parse_attempts < 1:
@@ -288,7 +327,7 @@ def build_graph(
     destinations = {name: name for name in nodes} | {"end": END}
     graph = StateGraph(AgentState)
     for name, node in nodes.items():
-        graph.add_node(name, node)
+        graph.add_node(name, traced(name, node, tracer or NullTracer()))
     graph.add_conditional_edges(START, route, destinations)
     for name in nodes:
         graph.add_conditional_edges(name, route, destinations)
