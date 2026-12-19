@@ -39,3 +39,6 @@ evals/results/parse_cache.json
 bestcart.db
 
 traces/
+web/node_modules/
+web/dist/
+*.tsbuildinfo

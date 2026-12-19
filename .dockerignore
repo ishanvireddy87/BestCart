@@ -20,3 +20,5 @@ docs
 Makefile
 tasks.ps1
 .pre-commit-config.yaml
+web/node_modules
+web/dist

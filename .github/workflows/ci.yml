@@ -49,3 +49,28 @@ jobs:
           tags: bestcart:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      - name: Generated API types are up to date
+        run: |
+          npm run types
+          git diff --exit-code -- src/api/schema.d.ts
+
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
