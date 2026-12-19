@@ -9,5 +9,6 @@ export default defineConfig({
     // Same-origin in development: the page calls the API through the dev server.
     proxy: { "/platforms": api, "/compare": api, "/history": api, "/health": api },
   },
-  test: { environment: "node", include: ["src/**/*.test.ts"] },
+  // Component tests opt in to jsdom with a comment on their first line.
+  test: { environment: "node", include: ["src/**/*.test.{ts,tsx}"] },
 });

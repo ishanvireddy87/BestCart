@@ -1,0 +1,36 @@
+// Test data and a fake client. Not imported by the app, so it is never bundled.
+import type { Client } from "./api/client";
+import type { CompareResponse, PlatformOut } from "./api/types";
+
+export function platformOut(over: Partial<PlatformOut> = {}): PlatformOut {
+  return {
+    platform: "Alpha",
+    synthetic: true,
+    complete: true,
+    discounts: [],
+    fees: [],
+    missing: [],
+    skipped_offers: [],
+    total_paise: 10000,
+    items_subtotal_paise: 10000,
+    fees_total_paise: 0,
+    discounts_total_paise: 0,
+    ...over,
+  };
+}
+
+export function comparison(over: Partial<CompareResponse> = {}): CompareResponse {
+  return { status: "done", options: [], ranking: [], warnings: [], ...over };
+}
+
+export function fakeClient(over: Partial<Client> = {}): Client {
+  const unexpected = (name: string) => () => Promise.reject(new Error(`unexpected call: ${name}`));
+  return {
+    platforms: unexpected("platforms"),
+    compare: unexpected("compare"),
+    answer: unexpected("answer"),
+    history: unexpected("history"),
+    historyItem: unexpected("historyItem"),
+    ...over,
+  } as Client;
+}

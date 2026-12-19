@@ -1,38 +1,40 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import { createClient } from "./api/client";
-import type { PlatformInfo } from "./api/types";
+import { createClient, type Client } from "./api/client";
+import { CompareScreen } from "./components/CompareScreen";
+import { HistoryScreen } from "./components/HistoryScreen";
 
-const api = createClient();
+const defaultClient = createClient();
 
-export function App() {
-  const [platforms, setPlatforms] = useState<PlatformInfo[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    api
-      .platforms()
-      .then(setPlatforms)
-      .catch((failure: unknown) =>
-        setError(failure instanceof Error ? failure.message : "request failed"),
-      );
-  }, []);
+export function App({ client = defaultClient }: { client?: Client }) {
+  const [tab, setTab] = useState<"compare" | "history">("compare");
 
   return (
     <main>
-      <h1>BestCart</h1>
-      <p>Which app is really cheapest once fees and offers are counted?</p>
-      {error && <p role="alert">Could not reach the API: {error}</p>}
-      {platforms && (
-        <ul>
-          {platforms.map((platform) => (
-            <li key={platform.platform}>
-              {platform.platform}
-              <span className="badge">{platform.synthetic ? "synthetic" : "live"}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <header>
+        <h1>BestCart</h1>
+        <p>Which app is really cheapest once fees and offers are counted?</p>
+        <nav>
+          <button
+            type="button"
+            className={tab === "compare" ? "tab tab-on" : "tab"}
+            onClick={() => setTab("compare")}
+          >
+            New comparison
+          </button>
+          <button
+            type="button"
+            className={tab === "history" ? "tab tab-on" : "tab"}
+            onClick={() => setTab("history")}
+          >
+            History
+          </button>
+        </nav>
+      </header>
+      <div hidden={tab !== "compare"}>
+        <CompareScreen client={client} />
+      </div>
+      {tab === "history" && <HistoryScreen client={client} />}
     </main>
   );
 }
