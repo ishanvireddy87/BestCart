@@ -5,14 +5,17 @@ Everything the app needs is passed in through `Deps`, so tests use a scripted pa
 fixture platforms, and a real run reads the configured model from `.env`.
 """
 
+import os
 import uuid
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date
+from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import SQLAlchemyError
 
 from bestcart.adapters.base import PlatformAdapter
@@ -63,6 +66,17 @@ def default_deps() -> Deps:
         embedder=SentenceTransformerEmbedder(),
         tracer=tracer_from_env(),
     )
+
+
+WEB_DIR_VAR = "BESTCART_WEB_DIR"
+
+
+def default_web_dir() -> Path:
+    """The built web app: $BESTCART_WEB_DIR if set, else web/dist at the repository root."""
+    configured = os.environ.get(WEB_DIR_VAR, "").strip()
+    if configured:
+        return Path(configured)
+    return Path(__file__).resolve().parents[3] / "web" / "dist"
 
 
 def question_parts(question: Any) -> tuple[str, tuple[str, ...]]:
@@ -246,7 +260,7 @@ class Service:
         return response.model_copy(update={"history_id": history_id})
 
 
-def create_app(deps: Deps | None = None) -> FastAPI:
+def create_app(deps: Deps | None = None, web_dir: Path | None = None) -> FastAPI:
     if deps is None:
         deps = default_deps()
         deps.store = open_history()
@@ -281,5 +295,11 @@ def create_app(deps: Deps | None = None) -> FastAPI:
     @app.get("/history/{history_id}")
     def history_item(history_id: int) -> ComparisonRecord:
         return service.history_item(history_id)
+
+    if web_dir is None:
+        web_dir = default_web_dir()
+    if (web_dir / "index.html").is_file():
+        # Mounted last, so every API route above wins over a file of the same name.
+        app.mount("/", StaticFiles(directory=web_dir, html=True), name="web")
 
     return app

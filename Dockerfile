@@ -1,4 +1,13 @@
 # syntax=docker/dockerfile:1
+# Stage 1: build the web app. Node is used here only and never reaches the final image.
+FROM node:22-slim AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY web/ ./
+RUN npm run build
+
+# Stage 2: the Python API image.
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -6,7 +15,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     HF_HOME=/cache/huggingface \
     BESTCART_ENV=hosted \
-    BESTCART_DATABASE_URL=sqlite:////data/bestcart.db
+    BESTCART_DATABASE_URL=sqlite:////data/bestcart.db \
+    BESTCART_WEB_DIR=/app/web/dist
 
 WORKDIR /app
 
@@ -23,6 +33,7 @@ COPY src ./src
 COPY migrations ./migrations
 COPY alembic.ini ./
 COPY data ./data
+COPY --from=web /web/dist ./web/dist
 
 RUN useradd --create-home --uid 10001 app \
     && mkdir -p /cache/huggingface /data \
