@@ -50,6 +50,12 @@ def test_a_comparison_round_trips_through_the_protocol(tmp_path) -> None:
     assert [p["platform"] for p in body["ranking"]] == ["B", "A"]
 
 
+def test_list_platforms_round_trips_through_the_protocol(tmp_path) -> None:
+    server = server_module.build_server(make_service(tmp_path))
+    body = payload(asyncio.run(call(server, "list_platforms", {})))
+    assert body["platforms"][0] == {"platform": "A", "synthetic": True}
+
+
 def test_a_failing_tool_is_reported_as_an_error_result(tmp_path) -> None:
     server = server_module.build_server(make_service(tmp_path))
     result = asyncio.run(call(server, "explain_ranking", {"history_id": 99}))
