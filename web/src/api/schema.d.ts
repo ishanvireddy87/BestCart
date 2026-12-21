@@ -106,6 +106,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sections */
+        get: operations["sections_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalog/products/{product_id}/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compare */
+        get: operations["compare_catalog_products__product_id__compare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/compare": {
         parameters: {
             query?: never;
@@ -216,6 +250,18 @@ export interface components {
         AnswerRequest: {
             /** Answer */
             answer: string;
+        };
+        /** CatalogOut */
+        CatalogOut: {
+            /** Note */
+            note: string;
+            /**
+             * Sections
+             * @default []
+             */
+            sections: components["schemas"]["SectionOut"][];
+            /** Synthetic */
+            synthetic: boolean;
         };
         /** CompareRequest */
         CompareRequest: {
@@ -399,6 +445,26 @@ export interface components {
             /** Total Paise */
             total_paise?: number | null;
         };
+        /** PlatformPriceOut */
+        PlatformPriceOut: {
+            /** Available */
+            available: boolean;
+            /**
+             * Cheapest
+             * @default false
+             */
+            cheapest: boolean;
+            /** Extra Paise */
+            extra_paise?: number | null;
+            /** Listing Id */
+            listing_id: string;
+            /** Platform */
+            platform: string;
+            /** Price Paise */
+            price_paise: number;
+            /** Synthetic */
+            synthetic: boolean;
+        };
         /** PlatformRecord */
         PlatformRecord: {
             /** Complete */
@@ -422,6 +488,49 @@ export interface components {
             synthetic: boolean;
             /** Total Paise */
             total_paise?: number | null;
+        };
+        /** ProductCompareOut */
+        ProductCompareOut: {
+            /**
+             * Prices
+             * @default []
+             */
+            prices: components["schemas"]["PlatformPriceOut"][];
+            product: components["schemas"]["ProductSummary"];
+        };
+        /** ProductSummary */
+        ProductSummary: {
+            /**
+             * Available On
+             * @default 0
+             */
+            available_on: number;
+            /** Brand */
+            brand: string;
+            /** Cheapest Platform */
+            cheapest_platform?: string | null;
+            /** From Price Paise */
+            from_price_paise?: number | null;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Section */
+            section: string;
+            /** Size Label */
+            size_label: string;
+        };
+        /** SectionOut */
+        SectionOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Products
+             * @default []
+             */
+            products: components["schemas"]["ProductSummary"][];
         };
         /** SettingsRequest */
         SettingsRequest: {
@@ -679,6 +788,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sections_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogOut"];
+                };
+            };
+        };
+    };
+    compare_catalog_products__product_id__compare_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductCompareOut"];
                 };
             };
             /** @description Validation Error */

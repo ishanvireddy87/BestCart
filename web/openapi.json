@@ -17,6 +17,33 @@
         "title": "AnswerRequest",
         "type": "object"
       },
+      "CatalogOut": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "sections": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SectionOut"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "synthetic": {
+            "title": "Synthetic",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "synthetic",
+          "note"
+        ],
+        "title": "CatalogOut",
+        "type": "object"
+      },
       "CompareRequest": {
         "additionalProperties": false,
         "properties": {
@@ -529,6 +556,56 @@
         "title": "PlatformOut",
         "type": "object"
       },
+      "PlatformPriceOut": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "cheapest": {
+            "default": false,
+            "title": "Cheapest",
+            "type": "boolean"
+          },
+          "extra_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra Paise"
+          },
+          "listing_id": {
+            "title": "Listing Id",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "price_paise": {
+            "title": "Price Paise",
+            "type": "integer"
+          },
+          "synthetic": {
+            "title": "Synthetic",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "platform",
+          "listing_id",
+          "price_paise",
+          "available",
+          "synthetic"
+        ],
+        "title": "PlatformPriceOut",
+        "type": "object"
+      },
       "PlatformRecord": {
         "additionalProperties": false,
         "properties": {
@@ -614,6 +691,115 @@
           "complete"
         ],
         "title": "PlatformRecord",
+        "type": "object"
+      },
+      "ProductCompareOut": {
+        "additionalProperties": false,
+        "properties": {
+          "prices": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PlatformPriceOut"
+            },
+            "title": "Prices",
+            "type": "array"
+          },
+          "product": {
+            "$ref": "#/components/schemas/ProductSummary"
+          }
+        },
+        "required": [
+          "product"
+        ],
+        "title": "ProductCompareOut",
+        "type": "object"
+      },
+      "ProductSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "available_on": {
+            "default": 0,
+            "title": "Available On",
+            "type": "integer"
+          },
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "cheapest_platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cheapest Platform"
+          },
+          "from_price_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Price Paise"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "size_label": {
+            "title": "Size Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "brand",
+          "size_label",
+          "section"
+        ],
+        "title": "ProductSummary",
+        "type": "object"
+      },
+      "SectionOut": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "products": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ProductSummary"
+            },
+            "title": "Products",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "SectionOut",
         "type": "object"
       },
       "SettingsRequest": {
@@ -1030,6 +1216,69 @@
         "summary": "Signup",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/catalog": {
+      "get": {
+        "operationId": "sections_catalog_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sections",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/catalog/products/{product_id}/compare": {
+      "get": {
+        "operationId": "compare_catalog_products__product_id__compare_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "title": "Product Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductCompareOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compare",
+        "tags": [
+          "catalog"
         ]
       }
     },

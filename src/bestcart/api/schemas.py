@@ -116,3 +116,41 @@ class MeOut(DomainModel):
 
     enabled: bool
     user: UserOut | None = None
+
+
+class ProductSummary(DomainModel):
+    id: str
+    name: str
+    brand: str
+    size_label: str
+    section: str
+    from_price_paise: int | None = None
+    cheapest_platform: str | None = None
+    available_on: int = 0
+
+
+class SectionOut(DomainModel):
+    id: str
+    name: str
+    products: tuple[ProductSummary, ...] = ()
+
+
+class CatalogOut(DomainModel):
+    synthetic: bool
+    note: str
+    sections: tuple[SectionOut, ...] = ()
+
+
+class PlatformPriceOut(DomainModel):
+    platform: str
+    listing_id: str
+    price_paise: int
+    available: bool
+    extra_paise: int | None = None
+    cheapest: bool = False
+    synthetic: bool
+
+
+class ProductCompareOut(DomainModel):
+    product: ProductSummary
+    prices: tuple[PlatformPriceOut, ...] = ()

@@ -1,0 +1,2019 @@
+{
+ "synthetic": true,
+ "note": "SYNTHETIC DATA. Product and brand names are real-world names used only for realism. Every price and stock status is generated from a fixed seed for development and testing; none of it comes from any platform.",
+ "seed": 20261221,
+ "platforms": [
+  "Instamart",
+  "Swiggy",
+  "Toing",
+  "Zepto",
+  "Zomato"
+ ],
+ "sections": [
+  {
+   "id": "chips",
+   "name": "Chips & Snacks"
+  },
+  {
+   "id": "chocolates",
+   "name": "Chocolates"
+  },
+  {
+   "id": "drinks",
+   "name": "Drinks & Juices"
+  },
+  {
+   "id": "dairy",
+   "name": "Dairy & Eggs"
+  },
+  {
+   "id": "ice-cream",
+   "name": "Ice Cream"
+  },
+  {
+   "id": "breakfast",
+   "name": "Noodles & Breakfast"
+  },
+  {
+   "id": "staples",
+   "name": "Pantry Staples"
+  },
+  {
+   "id": "biscuits",
+   "name": "Biscuits & Cookies"
+  }
+ ],
+ "products": [
+  {
+   "id": "lays-classic-salted-52-g",
+   "name": "Lay's Classic Salted",
+   "brand": "Lay's",
+   "size_label": "52 g",
+   "section": "chips",
+   "listings": [
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-lays-classic-salted-52-g",
+     "price_paise": 2200,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-lays-classic-salted-52-g",
+     "price_paise": 1900,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-lays-classic-salted-52-g",
+     "price_paise": 2000,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "lays-magic-masala-52-g",
+   "name": "Lay's Magic Masala",
+   "brand": "Lay's",
+   "size_label": "52 g",
+   "section": "chips",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-lays-magic-masala-52-g",
+     "price_paise": 2000,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-lays-magic-masala-52-g",
+     "price_paise": 2000,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-lays-magic-masala-52-g",
+     "price_paise": 1900,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-lays-magic-masala-52-g",
+     "price_paise": 1900,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-lays-magic-masala-52-g",
+     "price_paise": 2200,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "kurkure-masala-munch-90-g",
+   "name": "Kurkure Masala Munch",
+   "brand": "Kurkure",
+   "size_label": "90 g",
+   "section": "chips",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-kurkure-masala-munch-90-g",
+     "price_paise": 2100,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-kurkure-masala-munch-90-g",
+     "price_paise": 2000,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-kurkure-masala-munch-90-g",
+     "price_paise": 2100,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-kurkure-masala-munch-90-g",
+     "price_paise": 2000,
+     "available": false
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-kurkure-masala-munch-90-g",
+     "price_paise": 2000,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "bingo-mad-angles-achaari-masti-72-g",
+   "name": "Bingo Mad Angles Achaari Masti",
+   "brand": "Bingo",
+   "size_label": "72 g",
+   "section": "chips",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-bingo-mad-angles-achaari-masti-72-g",
+     "price_paise": 1900,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-bingo-mad-angles-achaari-masti-72-g",
+     "price_paise": 2200,
+     "available": false
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-bingo-mad-angles-achaari-masti-72-g",
+     "price_paise": 2100,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-bingo-mad-angles-achaari-masti-72-g",
+     "price_paise": 2100,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "pringles-original-107-g",
+   "name": "Pringles Original",
+   "brand": "Pringles",
+   "size_label": "107 g",
+   "section": "chips",
+   "listings": [
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-pringles-original-107-g",
+     "price_paise": 11100,
+     "available": false
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-pringles-original-107-g",
+     "price_paise": 11000,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "doritos-nacho-cheese-70-g",
+   "name": "Doritos Nacho Cheese",
+   "brand": "Doritos",
+   "size_label": "70 g",
+   "section": "chips",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-doritos-nacho-cheese-70-g",
+     "price_paise": 4000,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-doritos-nacho-cheese-70-g",
+     "price_paise": 4200,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-doritos-nacho-cheese-70-g",
+     "price_paise": 4100,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-doritos-nacho-cheese-70-g",
+     "price_paise": 4100,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "haldirams-aloo-bhujia-200-g",
+   "name": "Haldiram's Aloo Bhujia",
+   "brand": "Haldiram's",
+   "size_label": "200 g",
+   "section": "chips",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-haldirams-aloo-bhujia-200-g",
+     "price_paise": 5300,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-haldirams-aloo-bhujia-200-g",
+     "price_paise": 5900,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-haldirams-aloo-bhujia-200-g",
+     "price_paise": 5700,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-haldirams-aloo-bhujia-200-g",
+     "price_paise": 5300,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-haldirams-aloo-bhujia-200-g",
+     "price_paise": 5800,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "cadbury-dairy-milk-silk-60-g",
+   "name": "Cadbury Dairy Milk Silk",
+   "brand": "Cadbury",
+   "size_label": "60 g",
+   "section": "chocolates",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-cadbury-dairy-milk-silk-60-g",
+     "price_paise": 8100,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-cadbury-dairy-milk-silk-60-g",
+     "price_paise": 8300,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-cadbury-dairy-milk-silk-60-g",
+     "price_paise": 8300,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-cadbury-dairy-milk-silk-60-g",
+     "price_paise": 8600,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "cadbury-dairy-milk-52-g",
+   "name": "Cadbury Dairy Milk",
+   "brand": "Cadbury",
+   "size_label": "52 g",
+   "section": "chocolates",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-cadbury-dairy-milk-52-g",
+     "price_paise": 5100,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-cadbury-dairy-milk-52-g",
+     "price_paise": 5100,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-cadbury-dairy-milk-52-g",
+     "price_paise": 5200,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "cadbury-dairy-milk-fruit-nut-40-g",
+   "name": "Cadbury Dairy Milk Fruit & Nut",
+   "brand": "Cadbury",
+   "size_label": "40 g",
+   "section": "chocolates",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-cadbury-dairy-milk-fruit-nut-40-g",
+     "price_paise": 4500,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-cadbury-dairy-milk-fruit-nut-40-g",
+     "price_paise": 4600,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-cadbury-dairy-milk-fruit-nut-40-g",
+     "price_paise": 4400,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "kitkat-37-g",
+   "name": "KitKat",
+   "brand": "Nestle",
+   "size_label": "37 g",
+   "section": "chocolates",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-kitkat-37-g",
+     "price_paise": 3000,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-kitkat-37-g",
+     "price_paise": 3100,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-kitkat-37-g",
+     "price_paise": 3000,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-kitkat-37-g",
+     "price_paise": 3000,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-kitkat-37-g",
+     "price_paise": 3200,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "snickers-45-g",
+   "name": "Snickers",
+   "brand": "Mars",
+   "size_label": "45 g",
+   "section": "chocolates",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-snickers-45-g",
+     "price_paise": 4500,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-snickers-45-g",
+     "price_paise": 4500,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-snickers-45-g",
+     "price_paise": 4600,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-snickers-45-g",
+     "price_paise": 4500,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "nestle-munch-23-g",
+   "name": "Nestle Munch",
+   "brand": "Nestle",
+   "size_label": "23 g",
+   "section": "chocolates",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-nestle-munch-23-g",
+     "price_paise": 1000,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-nestle-munch-23-g",
+     "price_paise": 900,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-nestle-munch-23-g",
+     "price_paise": 1000,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-nestle-munch-23-g",
+     "price_paise": 1100,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "ferrero-rocher-4-pcs",
+   "name": "Ferrero Rocher",
+   "brand": "Ferrero",
+   "size_label": "4 pcs",
+   "section": "chocolates",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-ferrero-rocher-4-pcs",
+     "price_paise": 25300,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-ferrero-rocher-4-pcs",
+     "price_paise": 25200,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-ferrero-rocher-4-pcs",
+     "price_paise": 24900,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-ferrero-rocher-4-pcs",
+     "price_paise": 24300,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-ferrero-rocher-4-pcs",
+     "price_paise": 25400,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "coca-cola-soft-drink-750-ml",
+   "name": "Coca-Cola Soft Drink",
+   "brand": "Coca-Cola",
+   "size_label": "750 ml",
+   "section": "drinks",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-coca-cola-soft-drink-750-ml",
+     "price_paise": 3800,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-coca-cola-soft-drink-750-ml",
+     "price_paise": 3900,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-coca-cola-soft-drink-750-ml",
+     "price_paise": 3700,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "coca-cola-soft-drink-2-l",
+   "name": "Coca-Cola Soft Drink",
+   "brand": "Coca-Cola",
+   "size_label": "2 L",
+   "section": "drinks",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-coca-cola-soft-drink-2-l",
+     "price_paise": 9300,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-coca-cola-soft-drink-2-l",
+     "price_paise": 9700,
+     "available": false
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-coca-cola-soft-drink-2-l",
+     "price_paise": 9200,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-coca-cola-soft-drink-2-l",
+     "price_paise": 10000,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "pepsi-750-ml",
+   "name": "Pepsi",
+   "brand": "Pepsi",
+   "size_label": "750 ml",
+   "section": "drinks",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-pepsi-750-ml",
+     "price_paise": 3800,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-pepsi-750-ml",
+     "price_paise": 3900,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-pepsi-750-ml",
+     "price_paise": 3900,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-pepsi-750-ml",
+     "price_paise": 3900,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "sprite-750-ml",
+   "name": "Sprite",
+   "brand": "Sprite",
+   "size_label": "750 ml",
+   "section": "drinks",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-sprite-750-ml",
+     "price_paise": 3800,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-sprite-750-ml",
+     "price_paise": 3800,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-sprite-750-ml",
+     "price_paise": 3800,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-sprite-750-ml",
+     "price_paise": 3900,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-sprite-750-ml",
+     "price_paise": 4000,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "thums-up-750-ml",
+   "name": "Thums Up",
+   "brand": "Thums Up",
+   "size_label": "750 ml",
+   "section": "drinks",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-thums-up-750-ml",
+     "price_paise": 3700,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-thums-up-750-ml",
+     "price_paise": 3900,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-thums-up-750-ml",
+     "price_paise": 3700,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-thums-up-750-ml",
+     "price_paise": 3700,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-thums-up-750-ml",
+     "price_paise": 4100,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "red-bull-energy-drink-250-ml",
+   "name": "Red Bull Energy Drink",
+   "brand": "Red Bull",
+   "size_label": "250 ml",
+   "section": "drinks",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-red-bull-energy-drink-250-ml",
+     "price_paise": 12400,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-red-bull-energy-drink-250-ml",
+     "price_paise": 12700,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-red-bull-energy-drink-250-ml",
+     "price_paise": 12400,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "tropicana-orange-juice-1-l",
+   "name": "Tropicana Orange Juice",
+   "brand": "Tropicana",
+   "size_label": "1 L",
+   "section": "drinks",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-tropicana-orange-juice-1-l",
+     "price_paise": 12700,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-tropicana-orange-juice-1-l",
+     "price_paise": 12800,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-tropicana-orange-juice-1-l",
+     "price_paise": 12700,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-tropicana-orange-juice-1-l",
+     "price_paise": 12300,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-tropicana-orange-juice-1-l",
+     "price_paise": 13000,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "real-fruit-power-mixed-fruit-juice-1-l",
+   "name": "Real Fruit Power Mixed Fruit Juice",
+   "brand": "Real",
+   "size_label": "1 L",
+   "section": "drinks",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-real-fruit-power-mixed-fruit-juice-1-l",
+     "price_paise": 10900,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-real-fruit-power-mixed-fruit-juice-1-l",
+     "price_paise": 11200,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-real-fruit-power-mixed-fruit-juice-1-l",
+     "price_paise": 10800,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "bisleri-mineral-water-1-l",
+   "name": "Bisleri Mineral Water",
+   "brand": "Bisleri",
+   "size_label": "1 L",
+   "section": "drinks",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-bisleri-mineral-water-1-l",
+     "price_paise": 2100,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-bisleri-mineral-water-1-l",
+     "price_paise": 2100,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-bisleri-mineral-water-1-l",
+     "price_paise": 1900,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-bisleri-mineral-water-1-l",
+     "price_paise": 2000,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "amul-gold-milk-500-ml",
+   "name": "Amul Gold Milk",
+   "brand": "Amul",
+   "size_label": "500 ml",
+   "section": "dairy",
+   "listings": [
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-amul-gold-milk-500-ml",
+     "price_paise": 3400,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-amul-gold-milk-500-ml",
+     "price_paise": 3600,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "mother-dairy-toned-milk-500-ml",
+   "name": "Mother Dairy Toned Milk",
+   "brand": "Mother Dairy",
+   "size_label": "500 ml",
+   "section": "dairy",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-mother-dairy-toned-milk-500-ml",
+     "price_paise": 2900,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-mother-dairy-toned-milk-500-ml",
+     "price_paise": 2900,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-mother-dairy-toned-milk-500-ml",
+     "price_paise": 2700,
+     "available": false
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-mother-dairy-toned-milk-500-ml",
+     "price_paise": 2700,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-mother-dairy-toned-milk-500-ml",
+     "price_paise": 3000,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "amul-butter-100-g",
+   "name": "Amul Butter",
+   "brand": "Amul",
+   "size_label": "100 g",
+   "section": "dairy",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-amul-butter-100-g",
+     "price_paise": 5600,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-amul-butter-100-g",
+     "price_paise": 5800,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-amul-butter-100-g",
+     "price_paise": 6000,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-amul-butter-100-g",
+     "price_paise": 5500,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "amul-cheese-slices-200-g",
+   "name": "Amul Cheese Slices",
+   "brand": "Amul",
+   "size_label": "200 g",
+   "section": "dairy",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-amul-cheese-slices-200-g",
+     "price_paise": 14100,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-amul-cheese-slices-200-g",
+     "price_paise": 14500,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-amul-cheese-slices-200-g",
+     "price_paise": 14000,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-amul-cheese-slices-200-g",
+     "price_paise": 14000,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "amul-masti-dahi-400-g",
+   "name": "Amul Masti Dahi",
+   "brand": "Amul",
+   "size_label": "400 g",
+   "section": "dairy",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-amul-masti-dahi-400-g",
+     "price_paise": 4400,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-amul-masti-dahi-400-g",
+     "price_paise": 4600,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-amul-masti-dahi-400-g",
+     "price_paise": 4600,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-amul-masti-dahi-400-g",
+     "price_paise": 4600,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "epigamia-greek-yogurt-90-g",
+   "name": "Epigamia Greek Yogurt",
+   "brand": "Epigamia",
+   "size_label": "90 g",
+   "section": "dairy",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-epigamia-greek-yogurt-90-g",
+     "price_paise": 6400,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-epigamia-greek-yogurt-90-g",
+     "price_paise": 6600,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-epigamia-greek-yogurt-90-g",
+     "price_paise": 6600,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-epigamia-greek-yogurt-90-g",
+     "price_paise": 6600,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-epigamia-greek-yogurt-90-g",
+     "price_paise": 6700,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "amul-fresh-paneer-200-g",
+   "name": "Amul Fresh Paneer",
+   "brand": "Amul",
+   "size_label": "200 g",
+   "section": "dairy",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-amul-fresh-paneer-200-g",
+     "price_paise": 9400,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-amul-fresh-paneer-200-g",
+     "price_paise": 9400,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-amul-fresh-paneer-200-g",
+     "price_paise": 9300,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-amul-fresh-paneer-200-g",
+     "price_paise": 9900,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "farm-fresh-eggs-6-pcs",
+   "name": "Farm Fresh Eggs",
+   "brand": "Farm Fresh",
+   "size_label": "6 pcs",
+   "section": "dairy",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-farm-fresh-eggs-6-pcs",
+     "price_paise": 4700,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-farm-fresh-eggs-6-pcs",
+     "price_paise": 5000,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-farm-fresh-eggs-6-pcs",
+     "price_paise": 4800,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-farm-fresh-eggs-6-pcs",
+     "price_paise": 4900,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-farm-fresh-eggs-6-pcs",
+     "price_paise": 5000,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "amul-vanilla-ice-cream-1-l",
+   "name": "Amul Vanilla Ice Cream",
+   "brand": "Amul",
+   "size_label": "1 L",
+   "section": "ice-cream",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-amul-vanilla-ice-cream-1-l",
+     "price_paise": 27900,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-amul-vanilla-ice-cream-1-l",
+     "price_paise": 26800,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "amul-vanilla-ice-cream-500-ml",
+   "name": "Amul Vanilla Ice Cream",
+   "brand": "Amul",
+   "size_label": "500 ml",
+   "section": "ice-cream",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-amul-vanilla-ice-cream-500-ml",
+     "price_paise": 15100,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-amul-vanilla-ice-cream-500-ml",
+     "price_paise": 15500,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-amul-vanilla-ice-cream-500-ml",
+     "price_paise": 15000,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-amul-vanilla-ice-cream-500-ml",
+     "price_paise": 15600,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "kwality-walls-cornetto-double-chocolate-120-ml",
+   "name": "Kwality Wall's Cornetto Double Chocolate",
+   "brand": "Kwality Wall's",
+   "size_label": "120 ml",
+   "section": "ice-cream",
+   "listings": [
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-kwality-walls-cornetto-double-chocolate-120-ml",
+     "price_paise": 7800,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-kwality-walls-cornetto-double-chocolate-120-ml",
+     "price_paise": 8100,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-kwality-walls-cornetto-double-chocolate-120-ml",
+     "price_paise": 7900,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-kwality-walls-cornetto-double-chocolate-120-ml",
+     "price_paise": 8300,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "magnum-classic-80-ml",
+   "name": "Magnum Classic",
+   "brand": "Magnum",
+   "size_label": "80 ml",
+   "section": "ice-cream",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-magnum-classic-80-ml",
+     "price_paise": 9500,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-magnum-classic-80-ml",
+     "price_paise": 9800,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-magnum-classic-80-ml",
+     "price_paise": 9600,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-magnum-classic-80-ml",
+     "price_paise": 9600,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-magnum-classic-80-ml",
+     "price_paise": 9800,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "vadilal-kesar-pista-500-ml",
+   "name": "Vadilal Kesar Pista",
+   "brand": "Vadilal",
+   "size_label": "500 ml",
+   "section": "ice-cream",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-vadilal-kesar-pista-500-ml",
+     "price_paise": 17700,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-vadilal-kesar-pista-500-ml",
+     "price_paise": 17800,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-vadilal-kesar-pista-500-ml",
+     "price_paise": 17900,
+     "available": false
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-vadilal-kesar-pista-500-ml",
+     "price_paise": 17300,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "wonka-nerds-ice-cream-cup-100-ml",
+   "name": "Wonka Nerds Ice Cream Cup",
+   "brand": "Wonka",
+   "size_label": "100 ml",
+   "section": "ice-cream",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-wonka-nerds-ice-cream-cup-100-ml",
+     "price_paise": 24400,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-wonka-nerds-ice-cream-cup-100-ml",
+     "price_paise": 24200,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-wonka-nerds-ice-cream-cup-100-ml",
+     "price_paise": 23900,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "maggi-2-minute-masala-noodles-70-g",
+   "name": "Maggi 2-Minute Masala Noodles",
+   "brand": "Maggi",
+   "size_label": "70 g",
+   "section": "breakfast",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-maggi-2-minute-masala-noodles-70-g",
+     "price_paise": 1400,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-maggi-2-minute-masala-noodles-70-g",
+     "price_paise": 1400,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-maggi-2-minute-masala-noodles-70-g",
+     "price_paise": 1400,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-maggi-2-minute-masala-noodles-70-g",
+     "price_paise": 1400,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-maggi-2-minute-masala-noodles-70-g",
+     "price_paise": 1600,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "maggi-2-minute-masala-noodles-pack-of-4-280-g",
+   "name": "Maggi 2-Minute Masala Noodles Pack of 4",
+   "brand": "Maggi",
+   "size_label": "280 g",
+   "section": "breakfast",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-maggi-2-minute-masala-noodles-pack-of-4-280-g",
+     "price_paise": 5700,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-maggi-2-minute-masala-noodles-pack-of-4-280-g",
+     "price_paise": 5900,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-maggi-2-minute-masala-noodles-pack-of-4-280-g",
+     "price_paise": 5600,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-maggi-2-minute-masala-noodles-pack-of-4-280-g",
+     "price_paise": 5600,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-maggi-2-minute-masala-noodles-pack-of-4-280-g",
+     "price_paise": 5900,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "sunfeast-yippee-magic-masala-70-g",
+   "name": "Sunfeast Yippee Magic Masala",
+   "brand": "Sunfeast",
+   "size_label": "70 g",
+   "section": "breakfast",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-sunfeast-yippee-magic-masala-70-g",
+     "price_paise": 1400,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-sunfeast-yippee-magic-masala-70-g",
+     "price_paise": 1300,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-sunfeast-yippee-magic-masala-70-g",
+     "price_paise": 1300,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-sunfeast-yippee-magic-masala-70-g",
+     "price_paise": 1400,
+     "available": false
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-sunfeast-yippee-magic-masala-70-g",
+     "price_paise": 1500,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "top-ramen-curry-noodles-70-g",
+   "name": "Top Ramen Curry Noodles",
+   "brand": "Top Ramen",
+   "size_label": "70 g",
+   "section": "breakfast",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-top-ramen-curry-noodles-70-g",
+     "price_paise": 1300,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-top-ramen-curry-noodles-70-g",
+     "price_paise": 1400,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-top-ramen-curry-noodles-70-g",
+     "price_paise": 1500,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-top-ramen-curry-noodles-70-g",
+     "price_paise": 1300,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-top-ramen-curry-noodles-70-g",
+     "price_paise": 1500,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "kelloggs-corn-flakes-475-g",
+   "name": "Kellogg's Corn Flakes",
+   "brand": "Kellogg's",
+   "size_label": "475 g",
+   "section": "breakfast",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-kelloggs-corn-flakes-475-g",
+     "price_paise": 21700,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-kelloggs-corn-flakes-475-g",
+     "price_paise": 22700,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-kelloggs-corn-flakes-475-g",
+     "price_paise": 22600,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-kelloggs-corn-flakes-475-g",
+     "price_paise": 22500,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "kelloggs-chocos-375-g",
+   "name": "Kellogg's Chocos",
+   "brand": "Kellogg's",
+   "size_label": "375 g",
+   "section": "breakfast",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-kelloggs-chocos-375-g",
+     "price_paise": 20500,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-kelloggs-chocos-375-g",
+     "price_paise": 21600,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-kelloggs-chocos-375-g",
+     "price_paise": 20300,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-kelloggs-chocos-375-g",
+     "price_paise": 22100,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "quaker-oats-1-kg",
+   "name": "Quaker Oats",
+   "brand": "Quaker",
+   "size_label": "1 kg",
+   "section": "breakfast",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-quaker-oats-1-kg",
+     "price_paise": 19900,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-quaker-oats-1-kg",
+     "price_paise": 20500,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-quaker-oats-1-kg",
+     "price_paise": 20100,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-quaker-oats-1-kg",
+     "price_paise": 21100,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "tata-salt-1-kg",
+   "name": "Tata Salt",
+   "brand": "Tata",
+   "size_label": "1 kg",
+   "section": "staples",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-tata-salt-1-kg",
+     "price_paise": 2900,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-tata-salt-1-kg",
+     "price_paise": 2800,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-tata-salt-1-kg",
+     "price_paise": 2700,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-tata-salt-1-kg",
+     "price_paise": 2900,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "aashirvaad-whole-wheat-atta-5-kg",
+   "name": "Aashirvaad Whole Wheat Atta",
+   "brand": "Aashirvaad",
+   "size_label": "5 kg",
+   "section": "staples",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-aashirvaad-whole-wheat-atta-5-kg",
+     "price_paise": 27700,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-aashirvaad-whole-wheat-atta-5-kg",
+     "price_paise": 28100,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-aashirvaad-whole-wheat-atta-5-kg",
+     "price_paise": 27400,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "india-gate-basmati-rice-1-kg",
+   "name": "India Gate Basmati Rice",
+   "brand": "India Gate",
+   "size_label": "1 kg",
+   "section": "staples",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-india-gate-basmati-rice-1-kg",
+     "price_paise": 16900,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-india-gate-basmati-rice-1-kg",
+     "price_paise": 17100,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-india-gate-basmati-rice-1-kg",
+     "price_paise": 16700,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-india-gate-basmati-rice-1-kg",
+     "price_paise": 17800,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "fortune-sunflower-oil-1-l",
+   "name": "Fortune Sunflower Oil",
+   "brand": "Fortune",
+   "size_label": "1 L",
+   "section": "staples",
+   "listings": [
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-fortune-sunflower-oil-1-l",
+     "price_paise": 18200,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-fortune-sunflower-oil-1-l",
+     "price_paise": 17700,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-fortune-sunflower-oil-1-l",
+     "price_paise": 17500,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-fortune-sunflower-oil-1-l",
+     "price_paise": 18100,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "tata-sampann-toor-dal-1-kg",
+   "name": "Tata Sampann Toor Dal",
+   "brand": "Tata Sampann",
+   "size_label": "1 kg",
+   "section": "staples",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-tata-sampann-toor-dal-1-kg",
+     "price_paise": 19000,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-tata-sampann-toor-dal-1-kg",
+     "price_paise": 19000,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "madhur-pure-sugar-1-kg",
+   "name": "Madhur Pure Sugar",
+   "brand": "Madhur",
+   "size_label": "1 kg",
+   "section": "staples",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-madhur-pure-sugar-1-kg",
+     "price_paise": 5200,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-madhur-pure-sugar-1-kg",
+     "price_paise": 5200,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-madhur-pure-sugar-1-kg",
+     "price_paise": 5400,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-madhur-pure-sugar-1-kg",
+     "price_paise": 5200,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-madhur-pure-sugar-1-kg",
+     "price_paise": 5300,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "tata-tea-gold-250-g",
+   "name": "Tata Tea Gold",
+   "brand": "Tata Tea",
+   "size_label": "250 g",
+   "section": "staples",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-tata-tea-gold-250-g",
+     "price_paise": 14600,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-tata-tea-gold-250-g",
+     "price_paise": 15100,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-tata-tea-gold-250-g",
+     "price_paise": 14400,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-tata-tea-gold-250-g",
+     "price_paise": 14200,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-tata-tea-gold-250-g",
+     "price_paise": 15200,
+     "available": false
+    }
+   ]
+  },
+  {
+   "id": "nescafe-classic-coffee-50-g",
+   "name": "Nescafe Classic Coffee",
+   "brand": "Nescafe",
+   "size_label": "50 g",
+   "section": "staples",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-nescafe-classic-coffee-50-g",
+     "price_paise": 23500,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-nescafe-classic-coffee-50-g",
+     "price_paise": 24200,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-nescafe-classic-coffee-50-g",
+     "price_paise": 24600,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-nescafe-classic-coffee-50-g",
+     "price_paise": 24000,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "parle-g-gold-biscuits-800-g",
+   "name": "Parle-G Gold Biscuits",
+   "brand": "Parle",
+   "size_label": "800 g",
+   "section": "biscuits",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-parle-g-gold-biscuits-800-g",
+     "price_paise": 6800,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-parle-g-gold-biscuits-800-g",
+     "price_paise": 7000,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-parle-g-gold-biscuits-800-g",
+     "price_paise": 6900,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "britannia-good-day-cashew-cookies-75-g",
+   "name": "Britannia Good Day Cashew Cookies",
+   "brand": "Britannia",
+   "size_label": "75 g",
+   "section": "biscuits",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-britannia-good-day-cashew-cookies-75-g",
+     "price_paise": 3500,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-britannia-good-day-cashew-cookies-75-g",
+     "price_paise": 3500,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-britannia-good-day-cashew-cookies-75-g",
+     "price_paise": 3600,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-britannia-good-day-cashew-cookies-75-g",
+     "price_paise": 3500,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "oreo-chocolate-sandwich-biscuits-120-g",
+   "name": "Oreo Chocolate Sandwich Biscuits",
+   "brand": "Oreo",
+   "size_label": "120 g",
+   "section": "biscuits",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-oreo-chocolate-sandwich-biscuits-120-g",
+     "price_paise": 3400,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-oreo-chocolate-sandwich-biscuits-120-g",
+     "price_paise": 3400,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-oreo-chocolate-sandwich-biscuits-120-g",
+     "price_paise": 3400,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-oreo-chocolate-sandwich-biscuits-120-g",
+     "price_paise": 3500,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "britannia-marie-gold-250-g",
+   "name": "Britannia Marie Gold",
+   "brand": "Britannia",
+   "size_label": "250 g",
+   "section": "biscuits",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-britannia-marie-gold-250-g",
+     "price_paise": 3500,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-britannia-marie-gold-250-g",
+     "price_paise": 3700,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-britannia-marie-gold-250-g",
+     "price_paise": 3500,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-britannia-marie-gold-250-g",
+     "price_paise": 3400,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-britannia-marie-gold-250-g",
+     "price_paise": 3600,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "sunfeast-dark-fantasy-choco-fills-75-g",
+   "name": "Sunfeast Dark Fantasy Choco Fills",
+   "brand": "Sunfeast",
+   "size_label": "75 g",
+   "section": "biscuits",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-sunfeast-dark-fantasy-choco-fills-75-g",
+     "price_paise": 4100,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-sunfeast-dark-fantasy-choco-fills-75-g",
+     "price_paise": 4100,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-sunfeast-dark-fantasy-choco-fills-75-g",
+     "price_paise": 4100,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-sunfeast-dark-fantasy-choco-fills-75-g",
+     "price_paise": 4000,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-sunfeast-dark-fantasy-choco-fills-75-g",
+     "price_paise": 4100,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "mcvities-digestive-biscuits-250-g",
+   "name": "McVitie's Digestive Biscuits",
+   "brand": "McVitie's",
+   "size_label": "250 g",
+   "section": "biscuits",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-mcvities-digestive-biscuits-250-g",
+     "price_paise": 8200,
+     "available": true
+    },
+    {
+     "platform": "Swiggy",
+     "listing_id": "cat-swg-mcvities-digestive-biscuits-250-g",
+     "price_paise": 8000,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-mcvities-digestive-biscuits-250-g",
+     "price_paise": 8200,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-mcvities-digestive-biscuits-250-g",
+     "price_paise": 8000,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-mcvities-digestive-biscuits-250-g",
+     "price_paise": 8500,
+     "available": true
+    }
+   ]
+  },
+  {
+   "id": "parle-hide-seek-chocolate-chip-cookies-100-g",
+   "name": "Parle Hide & Seek Chocolate Chip Cookies",
+   "brand": "Parle",
+   "size_label": "100 g",
+   "section": "biscuits",
+   "listings": [
+    {
+     "platform": "Instamart",
+     "listing_id": "cat-imt-parle-hide-seek-chocolate-chip-cookies-100-g",
+     "price_paise": 3600,
+     "available": true
+    },
+    {
+     "platform": "Toing",
+     "listing_id": "cat-tng-parle-hide-seek-chocolate-chip-cookies-100-g",
+     "price_paise": 3600,
+     "available": true
+    },
+    {
+     "platform": "Zepto",
+     "listing_id": "cat-zpt-parle-hide-seek-chocolate-chip-cookies-100-g",
+     "price_paise": 3500,
+     "available": true
+    },
+    {
+     "platform": "Zomato",
+     "listing_id": "cat-zmt-parle-hide-seek-chocolate-chip-cookies-100-g",
+     "price_paise": 3600,
+     "available": true
+    }
+   ]
+  }
+ ]
+}
