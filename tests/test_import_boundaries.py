@@ -17,6 +17,7 @@ ALLOWED: dict[str, set[str]] = {
     "pricing": {"models", "money"},
     "config": set(),
     "tracing": set(),
+    "accounts": set(),
     "adapters": {"models", "money"},
     "matching": {"models", "adapters"},
     "offers": {"models", "money", "pricing", "adapters"},
@@ -25,6 +26,7 @@ ALLOWED: dict[str, set[str]] = {
     "agent": {"adapters", "matching", "models", "money", "offers", "pricing", "tracing"},
     "sources": {"adapters", "config", "realdata"},
     "api": {
+        "accounts",
         "adapters",
         "agent",
         "config",

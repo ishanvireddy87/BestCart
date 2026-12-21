@@ -62,8 +62,10 @@ class HistoryStore:
         tables = inspect(self.engine)
         return tables.has_table("comparisons") and tables.has_table("comparison_platforms")
 
-    def save(self, record: ComparisonRecord) -> int:
+    def save(self, record: ComparisonRecord, user_id: int | None = None) -> int:
+        """Keep a finished comparison, for one person when user_id is given."""
         row = ComparisonRow(
+            user_id=user_id,
             created_at=self._now(),
             request_text=record.request_text,
             as_of=record.as_of,
@@ -91,22 +93,28 @@ class HistoryStore:
             session.flush()
             return row.id
 
-    def recent(self, limit: int) -> list[ComparisonRecord]:
+    def recent(self, limit: int, user_id: int | None = None) -> list[ComparisonRecord]:
+        """Newest first. With a user_id, only that person's; None means everyone's."""
         query = (
             select(ComparisonRow)
             .options(selectinload(ComparisonRow.platforms))
             .order_by(ComparisonRow.id.desc())
             .limit(limit)
         )
+        if user_id is not None:
+            query = query.where(ComparisonRow.user_id == user_id)
         with self._sessions() as session:
             return [_to_record(row) for row in session.scalars(query).all()]
 
-    def get(self, comparison_id: int) -> ComparisonRecord | None:
+    def get(self, comparison_id: int, user_id: int | None = None) -> ComparisonRecord | None:
+        """One comparison; with a user_id, only if it belongs to that person."""
         with self._sessions() as session:
             row = session.get(
                 ComparisonRow, comparison_id, options=[selectinload(ComparisonRow.platforms)]
             )
-            return None if row is None else _to_record(row)
+            if row is None or (user_id is not None and row.user_id != user_id):
+                return None
+            return _to_record(row)
 
 
 def open_history(url: str | None = None) -> HistoryStore | None:

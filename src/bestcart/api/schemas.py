@@ -76,3 +76,43 @@ class CompareResponse(DomainModel):
     options: tuple[str, ...] = ()
     error: str | None = None
     history_id: int | None = None
+
+
+class SignupRequest(DomainModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=200)
+    display_name: str = Field(default="", max_length=80)
+
+
+class LoginRequest(DomainModel):
+    email: str = Field(min_length=1, max_length=254)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class SettingsRequest(DomainModel):
+    display_name: str = Field(default="", max_length=80)
+    theme: Literal["system", "light", "dark"] = "system"
+    bank: str | None = Field(default=None, max_length=40)
+    memberships: tuple[str, ...] = Field(default=(), max_length=50)
+    first_order: bool = False
+
+
+class DeleteAccountRequest(DomainModel):
+    password: str = Field(min_length=1, max_length=200)
+
+
+class UserOut(DomainModel):
+    id: int
+    email: str
+    display_name: str
+    theme: Literal["system", "light", "dark"]
+    bank: str | None = None
+    memberships: tuple[str, ...] = ()
+    first_order: bool = False
+
+
+class MeOut(DomainModel):
+    """Who is signed in. `enabled` is false when this server has no accounts set up."""
+
+    enabled: bool
+    user: UserOut | None = None

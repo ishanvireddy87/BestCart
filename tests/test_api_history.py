@@ -114,5 +114,6 @@ def test_the_default_app_opens_the_history(tmp_path, monkeypatch) -> None:
     deps = make_deps(two_ice_platforms(), parser_for(ICE), None)
     monkeypatch.setattr(api, "default_deps", lambda: deps)
     monkeypatch.setattr(api, "open_history", lambda: store)
+    monkeypatch.setattr(api, "open_accounts", lambda: None)
     client = TestClient(api.create_app())
     assert client.post("/compare", json={"request_text": "x"}).json()["history_id"] == 1

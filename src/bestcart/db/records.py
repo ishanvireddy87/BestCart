@@ -1,4 +1,4 @@
-"""Plain records the history store reads and writes, independent of the SQL tables."""
+"""Plain records the stores read and write, independent of the SQL tables."""
 
 from datetime import date, datetime
 
@@ -26,3 +26,24 @@ class ComparisonRecord(DomainModel):
     explanation_source: str | None = None
     warnings: tuple[str, ...] = ()
     platforms: tuple[PlatformRecord, ...] = ()
+
+
+class UserRecord(DomainModel):
+    """A person's account, without the password hash."""
+
+    id: int
+    email: str
+    display_name: str = ""
+    theme: str = "system"
+    bank: str | None = None
+    memberships: tuple[str, ...] = ()
+    first_order: bool = False
+    created_at: datetime | None = None
+
+
+class Credentials(DomainModel):
+    """What a sign-in check needs: the account, its password hash and whether it is locked."""
+
+    user: UserRecord
+    password_hash: str
+    locked: bool

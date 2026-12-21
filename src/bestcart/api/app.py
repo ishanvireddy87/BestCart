@@ -24,6 +24,7 @@ from bestcart.agent.explain import template_explainer
 from bestcart.agent.graph import RequestParser, build_graph, resume_agent, run_agent
 from bestcart.agent.llm import build_llm, claude_parser, make_explainer
 from bestcart.agent.state import PlatformResult
+from bestcart.api.auth import Auth, auth_routes, cookie_secure
 from bestcart.api.schemas import (
     AnswerRequest,
     CompareRequest,
@@ -37,6 +38,7 @@ from bestcart.api.schemas import (
 )
 from bestcart.db.records import ComparisonRecord, PlatformRecord
 from bestcart.db.store import HistoryStore, open_history
+from bestcart.db.users import AccountStore, open_accounts
 from bestcart.matching.embed import Embedder, SentenceTransformerEmbedder
 from bestcart.sources import build_adapters
 from bestcart.tracing import Tracer, tracer_from_env
@@ -58,6 +60,7 @@ class Deps:
     new_id: Callable[[], str] = lambda: uuid.uuid4().hex
     store: HistoryStore | None = None
     tracer: Tracer | None = None
+    accounts: AccountStore | None = None
 
 
 def default_deps() -> Deps:
@@ -158,12 +161,16 @@ def to_record(text: str, as_of: date, response: CompareResponse) -> ComparisonRe
 
 
 class Service:
-    """Runs comparisons, remembers runs waiting for an answer, and saves finished ones."""
+    """Runs comparisons, remembers runs waiting for an answer, and saves finished ones.
+
+    `user_id` is the signed-in person, or None for a guest. With accounts on, a guest's
+    comparison is answered but not kept. With accounts off, everything is kept for everyone.
+    """
 
     def __init__(self, deps: Deps) -> None:
         self.deps = deps
         self._graph: Any = None
-        self._pending: dict[str, tuple[str, date]] = {}
+        self._pending: dict[str, tuple[str, date, int | None]] = {}
 
     def graph(self) -> Any:
         if self._graph is None:
@@ -189,25 +196,28 @@ class Service:
             )
         return self._graph
 
-    def compare(self, text: str, as_of: date | None) -> CompareResponse:
+    def compare(self, text: str, as_of: date | None, user_id: int | None = None) -> CompareResponse:
         graph = self.graph()
         thread = self.deps.new_id()
         day = as_of or self.deps.today()
         result = run_agent(graph, text, day, thread_id=thread)
-        return self._respond(thread, result, text, day)
+        return self._respond(thread, result, text, day, user_id)
 
-    def answer(self, thread: str, answer: str) -> CompareResponse:
-        if thread not in self._pending:
+    def answer(self, thread: str, answer: str, user_id: int | None = None) -> CompareResponse:
+        pending = self._pending.get(thread)
+        if pending is None or pending[2] != user_id:
             raise HTTPException(status_code=404, detail="no run is waiting for an answer")
-        text, day = self._pending[thread]
+        text, day, _owner = pending
         result = resume_agent(self.graph(), thread, answer)
-        return self._respond(thread, result, text, day)
+        return self._respond(thread, result, text, day, user_id)
 
-    def history(self, limit: int) -> list[ComparisonRecord]:
-        return self._store().recent(limit)
+    def history(self, limit: int, user_id: int | None = None) -> list[ComparisonRecord]:
+        store = self._store()
+        return store.recent(limit) if user_id is None else store.recent(limit, user_id)
 
-    def history_item(self, comparison_id: int) -> ComparisonRecord:
-        record = self._store().get(comparison_id)
+    def history_item(self, comparison_id: int, user_id: int | None = None) -> ComparisonRecord:
+        store = self._store()
+        record = store.get(comparison_id) if user_id is None else store.get(comparison_id, user_id)
         if record is None:
             raise HTTPException(status_code=404, detail="no such comparison")
         return record
@@ -220,14 +230,19 @@ class Service:
         return self.deps.store
 
     def _respond(
-        self, thread: str, result: dict[str, Any], text: str, day: date
+        self,
+        thread: str,
+        result: dict[str, Any],
+        text: str,
+        day: date,
+        user_id: int | None,
     ) -> CompareResponse:
         warnings = tuple(result.get("warnings", ()))
         if "error" in result:
             self._pending.pop(thread, None)
             return CompareResponse(status="error", error=result["error"], warnings=warnings)
         if "question" in result:
-            self._pending[thread] = (text, day)
+            self._pending[thread] = (text, day, user_id)
             question, options = question_parts(result["question"])
             return CompareResponse(
                 status="needs_clarification",
@@ -246,14 +261,19 @@ class Service:
             warnings=warnings,
             data=data_labels(ranking),
         )
-        return self._save(response, text, day)
+        return self._save(response, text, day, user_id)
 
-    def _save(self, response: CompareResponse, text: str, day: date) -> CompareResponse:
+    def _save(
+        self, response: CompareResponse, text: str, day: date, user_id: int | None
+    ) -> CompareResponse:
         store = self.deps.store
         if store is None:
             return response
+        if self.deps.accounts is not None and user_id is None:
+            return response  # a guest: compared, but nothing is kept for them
+        record = to_record(text, day, response)
         try:
-            history_id = store.save(to_record(text, day, response))
+            history_id = store.save(record) if user_id is None else store.save(record, user_id)
         except SQLAlchemyError as exc:
             note = f"history not saved: {exc.__class__.__name__}"
             return response.model_copy(update={"warnings": (*response.warnings, note)})
@@ -264,8 +284,11 @@ def create_app(deps: Deps | None = None, web_dir: Path | None = None) -> FastAPI
     if deps is None:
         deps = default_deps()
         deps.store = open_history()
+        deps.accounts = open_accounts()
     service = Service(deps)
+    auth = Auth(deps.accounts, secure=cookie_secure())
     app = FastAPI(title="BestCart", version="0.1.0")
+    app.include_router(auth_routes(auth))
 
     @app.exception_handler(ModelNotConfigured)
     def model_not_configured(request: Request, exc: ModelNotConfigured) -> JSONResponse:
@@ -281,20 +304,24 @@ def create_app(deps: Deps | None = None, web_dir: Path | None = None) -> FastAPI
         return [PlatformInfo(platform=n, synthetic=adapters[n].synthetic) for n in sorted(adapters)]
 
     @app.post("/compare")
-    def compare(body: CompareRequest) -> CompareResponse:
-        return service.compare(body.request_text, body.as_of)
+    def compare(body: CompareRequest, request: Request) -> CompareResponse:
+        user = auth.user(request)
+        return service.compare(body.request_text, body.as_of, None if user is None else user.id)
 
     @app.post("/compare/{thread_id}/answer")
-    def answer(thread_id: str, body: AnswerRequest) -> CompareResponse:
-        return service.answer(thread_id, body.answer)
+    def answer(thread_id: str, body: AnswerRequest, request: Request) -> CompareResponse:
+        user = auth.user(request)
+        return service.answer(thread_id, body.answer, None if user is None else user.id)
 
     @app.get("/history")
-    def history(limit: Annotated[int, Query(ge=1, le=100)] = 20) -> list[ComparisonRecord]:
-        return service.history(limit)
+    def history(
+        request: Request, limit: Annotated[int, Query(ge=1, le=100)] = 20
+    ) -> list[ComparisonRecord]:
+        return service.history(limit, auth.history_owner(request))
 
     @app.get("/history/{history_id}")
-    def history_item(history_id: int) -> ComparisonRecord:
-        return service.history_item(history_id)
+    def history_item(history_id: int, request: Request) -> ComparisonRecord:
+        return service.history_item(history_id, auth.history_owner(request))
 
     if web_dir is None:
         web_dir = default_web_dir()
