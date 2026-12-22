@@ -9,7 +9,7 @@ import { Ranking } from "./components/Ranking";
 import { comparison, fakeClient, platformOut } from "./fixtures";
 
 beforeEach(() => {
-  window.location.hash = "";
+  window.location.hash = "#/compare";
 });
 afterEach(cleanup);
 

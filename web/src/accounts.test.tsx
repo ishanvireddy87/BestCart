@@ -7,6 +7,7 @@ import { ApiError } from "./api/client";
 import type { SettingsRequest, UserOut } from "./api/types";
 import { Slip } from "./components/Slip";
 import { fakeClient, listItem, listOut, userOut } from "./fixtures";
+import { SECTIONS } from "./sections";
 
 beforeEach(() => {
   window.location.hash = "";
@@ -21,26 +22,77 @@ function fill(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 
-describe("visitors who are not signed in", () => {
-  it("are offered sign in and sign up when accounts are on", async () => {
+describe("the first page", () => {
+  it("asks visitors to sign in first when accounts are on", async () => {
     render(<App client={fakeClient(guestWithAccounts)} />);
-    expect(await screen.findByRole("link", { name: "Create account" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Sign in" })).toBeTruthy();
+    expect(await screen.findByText("Welcome back")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Continue as guest" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "History" })).toBeNull();
   });
 
-  it("are asked to sign in before history, settings or a list", async () => {
+  it("lets a visitor continue as a guest to the select page", async () => {
     render(<App client={fakeClient(guestWithAccounts)} />);
-    fireEvent.click(screen.getByRole("link", { name: "History" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Continue as guest" }));
+    expect(await screen.findByText("What are you shopping for?")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Create account" })).toBeTruthy();
+  });
+
+  it("goes straight to the select page when accounts are off", async () => {
+    render(<App client={fakeClient()} />);
+    expect(await screen.findByText("What are you shopping for?")).toBeTruthy();
+    expect(screen.queryByText("Welcome back")).toBeNull();
+  });
+});
+
+describe("the select page", () => {
+  it("greets the person and shows every grocery section", async () => {
+    render(<App client={fakeClient(signedInAsAsha)} />);
+    expect(await screen.findByText("Hi Asha")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Compare a request/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Shop by aisle/ })).toBeTruthy();
+    expect(SECTIONS.map((section) => section.id)).toEqual([
+      "chips",
+      "chocolates",
+      "drinks",
+      "dairy",
+      "ice-cream",
+      "breakfast",
+      "staples",
+      "biscuits",
+    ]);
+    for (const section of SECTIONS) expect(screen.getByText(section.name)).toBeTruthy();
+  });
+
+  it("opens the compare page from the first choice", async () => {
+    render(<App client={fakeClient(signedInAsAsha)} />);
+    fireEvent.click(await screen.findByRole("button", { name: /Compare a request/ }));
+    const heading = await screen.findByText("Which app is really cheapest?");
+    await waitFor(() => expect(heading.closest("[hidden]")).toBeNull());
+  });
+
+  it("shows aisles as not open yet", async () => {
+    render(<App client={fakeClient(signedInAsAsha)} />);
+    await screen.findByText("Hi Asha");
+    expect((screen.getByText("Chips").closest("button") as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe("pages that need an account", () => {
+  it("asks a guest to sign in before history or a list", async () => {
+    window.location.hash = "#/history";
+    render(<App client={fakeClient(guestWithAccounts)} />);
     expect(await screen.findByText("Sign in to keep a history")).toBeTruthy();
     fireEvent.click(screen.getByRole("link", { name: "Your list" }));
     expect(await screen.findByText("Sign in to save a list")).toBeTruthy();
-    cleanup();
+  });
+
+  it("asks a guest to sign in before settings", async () => {
     window.location.hash = "#/settings";
     render(<App client={fakeClient(guestWithAccounts)} />);
     expect(await screen.findByText("Sign in to change settings")).toBeTruthy();
   });
 
-  it("are told when the server has accounts turned off", async () => {
+  it("says so when the server has accounts turned off", async () => {
     window.location.hash = "#/list";
     render(<App client={fakeClient()} />);
     expect(await screen.findByText("Lists need accounts")).toBeTruthy();
@@ -48,7 +100,7 @@ describe("visitors who are not signed in", () => {
 });
 
 describe("signing in and out", () => {
-  it("signs in and shows the person's name", async () => {
+  it("signs in and lands on the select page", async () => {
     const sent: unknown[] = [];
     const client = fakeClient({
       ...guestWithAccounts,
@@ -58,11 +110,12 @@ describe("signing in and out", () => {
       },
     });
     render(<App client={client} />);
-    fireEvent.click(await screen.findByRole("link", { name: "Sign in" }));
+    await screen.findByText("Welcome back");
     fill("Email", " asha@example.com ");
     fill("Password", "correct horse battery");
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    expect(await screen.findByText("Asha")).toBeTruthy();
+    expect(await screen.findByText("What are you shopping for?")).toBeTruthy();
+    expect(screen.getByText("Asha")).toBeTruthy();
     expect(sent).toEqual([{ email: "asha@example.com", password: "correct horse battery" }]);
   });
 
@@ -76,12 +129,12 @@ describe("signing in and out", () => {
       },
     });
     render(<App client={client} />);
-    fireEvent.click(await screen.findByRole("link", { name: "Create account" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Create an account" }));
     fill("Your name", "Asha");
     fill("Email", "asha@example.com");
     fill("Password", "correct horse battery");
     fireEvent.click(screen.getByRole("button", { name: "Create account" }));
-    expect(await screen.findByText("Asha")).toBeTruthy();
+    expect(await screen.findByText("What are you shopping for?")).toBeTruthy();
     expect(sent).toEqual([
       { email: "asha@example.com", password: "correct horse battery", display_name: "Asha" },
     ]);
@@ -89,8 +142,7 @@ describe("signing in and out", () => {
 
   it("switches between the two forms", async () => {
     render(<App client={fakeClient(guestWithAccounts)} />);
-    fireEvent.click(await screen.findByRole("link", { name: "Sign in" }));
-    fireEvent.click(screen.getByRole("button", { name: "Create an account" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Create an account" }));
     expect(await screen.findByText("Create your account")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Sign in instead" }));
     expect(await screen.findByText("Welcome back")).toBeTruthy();
@@ -104,7 +156,7 @@ describe("signing in and out", () => {
       },
     });
     render(<App client={client} />);
-    fireEvent.click(await screen.findByRole("link", { name: "Sign in" }));
+    await screen.findByText("Welcome back");
     fill("Email", "asha@example.com");
     fill("Password", "nope nope nope");
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
@@ -114,7 +166,7 @@ describe("signing in and out", () => {
     );
   });
 
-  it("signs out and goes back to the guest view", async () => {
+  it("signs out and goes back to the sign-in page", async () => {
     let called = 0;
     const client = fakeClient({
       ...signedInAsAsha,
@@ -125,7 +177,7 @@ describe("signing in and out", () => {
     });
     render(<App client={client} />);
     fireEvent.click(await screen.findByRole("button", { name: "Sign out", hidden: true }));
-    expect(await screen.findByRole("link", { name: "Create account" })).toBeTruthy();
+    expect(await screen.findByText("Welcome back")).toBeTruthy();
     expect(called).toBe(1);
   });
 
@@ -242,7 +294,7 @@ describe("settings", () => {
     expect(button.disabled).toBe(true);
     fill("Confirm with your password", "correct horse battery");
     fireEvent.click(button);
-    expect(await screen.findByRole("link", { name: "Create account" })).toBeTruthy();
+    expect(await screen.findByText("Welcome back")).toBeTruthy();
     expect(sent).toEqual([{ password: "correct horse battery" }]);
   });
 

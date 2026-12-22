@@ -1,19 +1,21 @@
 import { describe, expect, it } from "vitest";
 
+import { userOut } from "./fixtures";
 import { href, parseHash } from "./route";
 import { asTheme, displayName } from "./session";
-import { userOut } from "./fixtures";
 
 describe("routes", () => {
-  it("reads a route from the address, and falls back to the compare page", () => {
+  it("reads a route from the address, and falls back to the select page", () => {
     expect(parseHash("#/history")).toBe("history");
     expect(parseHash("#settings")).toBe("settings");
-    expect(parseHash("")).toBe("compare");
-    expect(parseHash("#/nowhere")).toBe("compare");
+    expect(parseHash("#/compare")).toBe("compare");
+    expect(parseHash("")).toBe("home");
+    expect(parseHash("#/nowhere")).toBe("home");
   });
 
   it("writes addresses that read back the same", () => {
-    for (const route of ["compare", "history", "list", "settings", "signin", "signup"] as const) {
+    const all = ["home", "compare", "history", "list", "settings", "signin", "signup"] as const;
+    for (const route of all) {
       expect(parseHash(href(route))).toBe(route);
     }
   });

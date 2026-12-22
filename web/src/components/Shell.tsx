@@ -9,6 +9,8 @@ interface Props {
   cartCount: number;
   go: (route: Route) => void;
   onSignOut: () => void;
+  /** The sign-in pages show only the brand, so the first screen stays calm. */
+  bare?: boolean;
   children: ReactNode;
 }
 
@@ -59,16 +61,29 @@ function BagIcon() {
   );
 }
 
-export function Shell({ route, session, cartCount, go, onSignOut, children }: Props) {
+export function Shell({ route, session, cartCount, go, onSignOut, bare = false, children }: Props) {
   const user = session.status === "ready" ? session.user : null;
   const cartLabel = user
     ? `Your list, ${cartCount} ${cartCount === 1 ? "item" : "items"}`
     : "Your list";
 
+  if (bare) {
+    return (
+      <>
+        <header className="bar">
+          <NavLink to="home" route={route} go={go} className="brand">
+            BestCart
+          </NavLink>
+        </header>
+        <main className="page page-bare">{children}</main>
+      </>
+    );
+  }
+
   return (
     <>
       <header className="bar">
-        <NavLink to="compare" route={route} go={go} className="brand">
+        <NavLink to="home" route={route} go={go} className="brand">
           BestCart
         </NavLink>
         <nav className="main-nav" aria-label="Main">

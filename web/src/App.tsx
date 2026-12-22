@@ -6,10 +6,11 @@ import { AuthScreen } from "./components/AuthScreen";
 import { CompareScreen } from "./components/CompareScreen";
 import { Gate } from "./components/Gate";
 import { HistoryScreen } from "./components/HistoryScreen";
+import { HomeScreen } from "./components/HomeScreen";
 import { ListScreen } from "./components/ListScreen";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { Shell } from "./components/Shell";
-import { useRoute } from "./route";
+import { useRoute, type Route } from "./route";
 import { applyTheme, asTheme, type Session } from "./session";
 
 const defaultClient = createClient();
@@ -17,8 +18,14 @@ const defaultClient = createClient();
 export function App({ client = defaultClient }: { client?: Client }) {
   const [route, go] = useRoute();
   const [session, setSession] = useState<Session>({ status: "loading" });
+  const [guest, setGuest] = useState(false);
   const [cartCount, setCartCount] = useState(0);
   const user = session.status === "ready" ? session.user : null;
+
+  // With accounts on, the first page is sign-in until the visitor signs in or chooses guest.
+  const landing =
+    session.status === "ready" && session.enabled && !user && !guest && route === "home";
+  const view: Route = landing ? "signin" : route;
 
   useEffect(() => {
     let current = true;
@@ -59,12 +66,13 @@ export function App({ client = defaultClient }: { client?: Client }) {
   }, [client, user]);
 
   useEffect(() => {
-    if (user && (route === "signin" || route === "signup")) go("compare");
+    if (user && (route === "signin" || route === "signup")) go("home");
   }, [user, route, go]);
 
   function signedIn(next: UserOut) {
     setSession({ status: "ready", enabled: true, user: next });
-    go("compare");
+    setGuest(false);
+    go("home");
   }
 
   function updated(next: UserOut) {
@@ -73,7 +81,8 @@ export function App({ client = defaultClient }: { client?: Client }) {
 
   function signedOut() {
     setSession({ status: "ready", enabled: true, user: null });
-    go("compare");
+    setGuest(false);
+    go("home");
   }
 
   function signOut() {
@@ -81,6 +90,11 @@ export function App({ client = defaultClient }: { client?: Client }) {
       .logout()
       .catch(() => undefined)
       .then(signedOut);
+  }
+
+  function continueAsGuest() {
+    setGuest(true);
+    go("home");
   }
 
   function settingsPage() {
@@ -126,9 +140,18 @@ export function App({ client = defaultClient }: { client?: Client }) {
     );
   }
 
+  const authMode = view === "signin" || view === "signup" ? view : null;
+
   return (
-    <Shell route={route} session={session} cartCount={cartCount} go={go} onSignOut={signOut}>
-      <div hidden={route !== "compare"} className="narrow">
+    <Shell
+      route={view}
+      session={session}
+      cartCount={cartCount}
+      go={go}
+      onSignOut={signOut}
+      bare={authMode !== null && !user}
+    >
+      <div hidden={view !== "compare"} className="narrow">
         <div className="page-head">
           <h1>Which app is really cheapest?</h1>
           <p>
@@ -137,12 +160,24 @@ export function App({ client = defaultClient }: { client?: Client }) {
         </div>
         <CompareScreen client={client} />
       </div>
-      {route === "history" && historyPage()}
-      {(route === "signin" || route === "signup") && !user && (
-        <AuthScreen client={client} mode={route} onAuthed={signedIn} onSwitch={go} />
+      {view === "home" &&
+        (session.status === "loading" ? (
+          <p role="status">Loading&hellip;</p>
+        ) : (
+          <HomeScreen user={user} go={go} />
+        ))}
+      {view === "history" && historyPage()}
+      {authMode && !user && (
+        <AuthScreen
+          client={client}
+          mode={authMode}
+          onAuthed={signedIn}
+          onSwitch={go}
+          onGuest={session.status === "ready" ? continueAsGuest : undefined}
+        />
       )}
-      {route === "settings" && settingsPage()}
-      {route === "list" && <ListScreen client={client} session={session} go={go} />}
+      {view === "settings" && settingsPage()}
+      {view === "list" && <ListScreen client={client} session={session} go={go} />}
     </Shell>
   );
 }

@@ -12,6 +12,7 @@ interface Props {
   mode: Mode;
   onAuthed: (user: UserOut) => void;
   onSwitch: (mode: Mode) => void;
+  onGuest?: () => void;
 }
 
 const SAMPLE = [
@@ -22,7 +23,7 @@ const SAMPLE = [
   { label: "Bank offer", paise: -1500 },
 ];
 
-export function AuthScreen({ client, mode, onAuthed, onSwitch }: Props) {
+export function AuthScreen({ client, mode, onAuthed, onSwitch, onGuest }: Props) {
   const signup = mode === "signup";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -106,9 +107,17 @@ export function AuthScreen({ client, mode, onAuthed, onSwitch }: Props) {
             {signup ? "Sign in instead" : "Create an account"}
           </button>
         </p>
-        <p className="fineprint">You can compare prices without an account. Nothing is saved for guests.</p>
+        {onGuest && (
+          <p className="guest-row">
+            <button type="button" className="link" onClick={onGuest}>
+              Continue as guest
+            </button>
+            <small>Guests can compare prices. Nothing is saved.</small>
+          </p>
+        )}
       </section>
       <aside className="auth-slip" aria-label="Sample bill">
+        <p className="auth-pitch">Know what you will really pay.</p>
         <Slip
           title="Sample bill"
           lines={SAMPLE}

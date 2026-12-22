@@ -1,16 +1,24 @@
 import { useCallback, useEffect, useState } from "react";
 
-export type Route = "compare" | "history" | "list" | "settings" | "signin" | "signup";
+export type Route = "home" | "compare" | "history" | "list" | "settings" | "signin" | "signup";
 
-const ROUTES: readonly string[] = ["compare", "history", "list", "settings", "signin", "signup"];
+const ROUTES: readonly string[] = [
+  "home",
+  "compare",
+  "history",
+  "list",
+  "settings",
+  "signin",
+  "signup",
+];
 
 export function parseHash(hash: string): Route {
   const name = hash.replace(/^#\/?/, "");
-  return ROUTES.includes(name) ? (name as Route) : "compare";
+  return ROUTES.includes(name) ? (name as Route) : "home";
 }
 
 export function href(route: Route): string {
-  return route === "compare" ? "#/" : `#/${route}`;
+  return route === "home" ? "#/" : `#/${route}`;
 }
 
 export function useRoute(): [Route, (route: Route) => void] {
@@ -23,7 +31,7 @@ export function useRoute(): [Route, (route: Route) => void] {
   }, []);
 
   const go = useCallback((next: Route) => {
-    window.location.hash = next === "compare" ? "" : `/${next}`;
+    window.location.hash = next === "home" ? "" : `/${next}`;
     setRoute(next);
   }, []);
 
