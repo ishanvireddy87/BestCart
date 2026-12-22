@@ -9,7 +9,7 @@ from sqlalchemy.orm import sessionmaker
 
 from bestcart.db.records import Credentials, UserRecord
 from bestcart.db.store import _aware, database_url
-from bestcart.db.tables import ComparisonRow, SessionRow, UserRow
+from bestcart.db.tables import ComparisonRow, ListItemRow, SessionRow, UserRow
 
 
 def _to_user(row: UserRow) -> UserRecord:
@@ -139,7 +139,8 @@ class AccountStore:
             return _to_user(row)
 
     def delete_user(self, user_id: int) -> None:
-        """Remove the account, its sessions and every comparison it owns."""
+        """Remove the account, its sessions, its list and every comparison it owns."""
+        has_list = inspect(self.engine).has_table(ListItemRow.__tablename__)
         with self._sessions.begin() as session:
             owned = session.scalars(
                 select(ComparisonRow).where(ComparisonRow.user_id == user_id)
@@ -147,6 +148,8 @@ class AccountStore:
             for comparison in owned:
                 session.delete(comparison)
             session.execute(delete(SessionRow).where(SessionRow.user_id == user_id))
+            if has_list:
+                session.execute(delete(ListItemRow).where(ListItemRow.user_id == user_id))
             session.execute(delete(UserRow).where(UserRow.id == user_id))
 
 

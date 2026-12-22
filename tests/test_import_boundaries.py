@@ -19,6 +19,7 @@ ALLOWED: dict[str, set[str]] = {
     "tracing": set(),
     "accounts": set(),
     "catalog": {"models", "money"},
+    "checkout": {"catalog", "models", "money", "pricing"},
     "adapters": {"models", "money"},
     "matching": {"models", "adapters"},
     "offers": {"models", "money", "pricing", "adapters"},

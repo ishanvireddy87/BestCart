@@ -2,7 +2,7 @@
 
 from datetime import date, datetime
 
-from sqlalchemy import JSON, BigInteger, Date, DateTime, ForeignKey, String, Text
+from sqlalchemy import JSON, BigInteger, Date, DateTime, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -72,3 +72,19 @@ class PlatformRow(Base):
     missing: Mapped[list[str]] = mapped_column(JSON)
     problem: Mapped[str | None] = mapped_column(Text)
     comparison: Mapped[ComparisonRow] = relationship(back_populates="platforms")
+
+
+class ListItemRow(Base):
+    __tablename__ = "list_items"
+    __table_args__ = (UniqueConstraint("user_id", "product_id", name="uq_list_user_product"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(index=True)
+    product_id: Mapped[str] = mapped_column(String(120))
+    name: Mapped[str] = mapped_column(String(160))
+    size_label: Mapped[str] = mapped_column(String(40))
+    platform: Mapped[str] = mapped_column(String(50))
+    listing_id: Mapped[str] = mapped_column(String(160))
+    price_paise: Mapped[int] = mapped_column(BigInteger)
+    quantity: Mapped[int]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

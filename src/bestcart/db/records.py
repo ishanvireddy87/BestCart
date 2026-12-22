@@ -47,3 +47,17 @@ class Credentials(DomainModel):
     user: UserRecord
     password_hash: str
     locked: bool
+
+
+class ListItemRecord(DomainModel):
+    """One line of a person's saved list: what, how many, and which app at what price."""
+
+    id: int
+    product_id: str
+    name: str
+    size_label: str
+    platform: str
+    listing_id: str
+    price_paise: int
+    quantity: int
+    created_at: datetime
