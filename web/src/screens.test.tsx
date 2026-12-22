@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { App } from "./App";
 import { ApiError } from "./api/client";
@@ -8,6 +8,9 @@ import type { ComparisonRecord } from "./api/types";
 import { Ranking } from "./components/Ranking";
 import { comparison, fakeClient, platformOut } from "./fixtures";
 
+beforeEach(() => {
+  window.location.hash = "";
+});
 afterEach(cleanup);
 
 const ranking = [
@@ -208,7 +211,7 @@ describe("HistoryScreen", () => {
 
   it("lists past comparisons with the cheapest platform and opens one", async () => {
     render(<App client={fakeClient({ history: async () => [record] })} />);
-    fireEvent.click(screen.getByRole("button", { name: "History" }));
+    fireEvent.click(screen.getByRole("link", { name: "History" }));
     expect(await screen.findByText("two Lay's Classic")).toBeTruthy();
     expect(screen.getByText(/Cheapest: Alpha \u20b9135\.00/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "View" }));
@@ -218,7 +221,7 @@ describe("HistoryScreen", () => {
 
   it("says so when there is no history yet", async () => {
     render(<App client={fakeClient({ history: async () => [] })} />);
-    fireEvent.click(screen.getByRole("button", { name: "History" }));
+    fireEvent.click(screen.getByRole("link", { name: "History" }));
     expect(await screen.findByText("No comparisons yet.")).toBeTruthy();
   });
 
@@ -229,7 +232,7 @@ describe("HistoryScreen", () => {
       },
     });
     render(<App client={client} />);
-    fireEvent.click(screen.getByRole("button", { name: "History" }));
+    fireEvent.click(screen.getByRole("link", { name: "History" }));
     expect((await screen.findByRole("alert")).textContent).toBe("history is not set up");
   });
 });

@@ -3,7 +3,14 @@ import type {
   CompareRequest,
   CompareResponse,
   ComparisonRecord,
+  DeleteAccountRequest,
+  ListOut,
+  LoginRequest,
+  MeOut,
   PlatformInfo,
+  SettingsRequest,
+  SignupRequest,
+  UserOut,
 } from "./types";
 
 export type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
@@ -26,6 +33,10 @@ function describeFailure(status: number, body: unknown): string {
   return `request failed (${status})`;
 }
 
+interface StatusOut {
+  status: string;
+}
+
 export function createClient(fetchFn: Fetch = (input, init) => fetch(input, init)) {
   async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const response = await fetchFn(path, init);
@@ -34,11 +45,12 @@ export function createClient(fetchFn: Fetch = (input, init) => fetch(input, init
     return body as T;
   }
 
-  const post = (payload: unknown): RequestInit => ({
-    method: "POST",
+  const send = (method: string, payload?: unknown): RequestInit => ({
+    method,
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    body: payload === undefined ? undefined : JSON.stringify(payload),
   });
+  const post = (payload: unknown): RequestInit => send("POST", payload);
 
   return {
     platforms: () => request<PlatformInfo[]>("/platforms"),
@@ -47,6 +59,14 @@ export function createClient(fetchFn: Fetch = (input, init) => fetch(input, init
       request<CompareResponse>(`/compare/${encodeURIComponent(threadId)}/answer`, post(body)),
     history: (limit = 20) => request<ComparisonRecord[]>(`/history?limit=${limit}`),
     historyItem: (id: number) => request<ComparisonRecord>(`/history/${id}`),
+    me: () => request<MeOut>("/auth/me"),
+    signup: (body: SignupRequest) => request<UserOut>("/auth/signup", post(body)),
+    login: (body: LoginRequest) => request<UserOut>("/auth/login", post(body)),
+    logout: () => request<StatusOut>("/auth/logout", send("POST")),
+    saveSettings: (body: SettingsRequest) => request<UserOut>("/auth/settings", send("PUT", body)),
+    deleteAccount: (body: DeleteAccountRequest) =>
+      request<StatusOut>("/auth/delete-account", post(body)),
+    list: () => request<ListOut>("/list"),
   };
 }
 

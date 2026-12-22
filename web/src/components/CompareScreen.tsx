@@ -71,7 +71,7 @@ export function CompareScreen({ client }: { client: Client }) {
         </button>
       </form>
 
-      {view.kind === "loading" && <p role="status">Working on it\u2026</p>}
+      {view.kind === "loading" && <p role="status">Working on it&hellip;</p>}
       {view.kind === "failed" && <p role="alert">{view.message}</p>}
       {view.kind === "result" && view.response.status === "error" && (
         <p role="alert">{view.response.error ?? "Something went wrong."}</p>

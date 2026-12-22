@@ -19,7 +19,7 @@ export function HistoryScreen({ client }: { client: Client }) {
   }, [client]);
 
   if (error) return <p role="alert">{error}</p>;
-  if (items === null) return <p role="status">Loading history\u2026</p>;
+  if (items === null) return <p role="status">Loading history&hellip;</p>;
   if (items.length === 0) return <p>No comparisons yet.</p>;
 
   return (
