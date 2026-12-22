@@ -37,7 +37,10 @@ from bestcart.api.schemas import (
     PlatformOut,
     SkippedOut,
 )
+from bestcart.api.shopping import TermsSource, shopping_routes
 from bestcart.catalog.models import Catalog
+from bestcart.checkout.estimate import PlatformTerms
+from bestcart.db.lists import ListStore, open_lists
 from bestcart.db.records import ComparisonRecord, PlatformRecord
 from bestcart.db.store import HistoryStore, open_history
 from bestcart.db.users import AccountStore, open_accounts
@@ -64,6 +67,8 @@ class Deps:
     tracer: Tracer | None = None
     accounts: AccountStore | None = None
     catalog: Catalog | None = None
+    lists: ListStore | None = None
+    terms: Mapping[str, PlatformTerms] | None = None
 
 
 def default_deps() -> Deps:
@@ -288,11 +293,16 @@ def create_app(deps: Deps | None = None, web_dir: Path | None = None) -> FastAPI
         deps = default_deps()
         deps.store = open_history()
         deps.accounts = open_accounts()
+        deps.lists = open_lists()
     service = Service(deps)
     auth = Auth(deps.accounts, secure=cookie_secure())
     app = FastAPI(title="BestCart", version="0.1.0")
     app.include_router(auth_routes(auth))
-    app.include_router(catalog_routes(CatalogSource(deps.catalog)))
+    catalog_source = CatalogSource(deps.catalog)
+    app.include_router(catalog_routes(catalog_source))
+    app.include_router(
+        shopping_routes(auth, deps.lists, catalog_source, TermsSource(deps.terms), deps.today)
+    )
 
     @app.exception_handler(ModelNotConfigured)
     def model_not_configured(request: Request, exc: ModelNotConfigured) -> JSONResponse:

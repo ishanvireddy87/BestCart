@@ -1,6 +1,36 @@
 {
   "components": {
     "schemas": {
+      "AddItemRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "platform": {
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Platform",
+            "type": "string"
+          },
+          "product_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Product Id",
+            "type": "string"
+          },
+          "quantity": {
+            "default": 1,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "product_id",
+          "platform"
+        ],
+        "title": "AddItemRequest",
+        "type": "object"
+      },
       "AnswerRequest": {
         "additionalProperties": false,
         "properties": {
@@ -42,6 +72,160 @@
           "note"
         ],
         "title": "CatalogOut",
+        "type": "object"
+      },
+      "ChangeItemRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "platform": {
+            "anyOf": [
+              {
+                "maxLength": 50,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "maximum": 20.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          }
+        },
+        "title": "ChangeItemRequest",
+        "type": "object"
+      },
+      "CheckoutOut": {
+        "additionalProperties": false,
+        "properties": {
+          "alert": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert"
+          },
+          "best_platform": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Platform"
+          },
+          "best_total_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Total Paise"
+          },
+          "estimates": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/EstimateOut"
+            },
+            "title": "Estimates",
+            "type": "array"
+          },
+          "list_platforms": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "List Platforms",
+            "type": "array"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "same_platform": {
+            "title": "Same Platform",
+            "type": "boolean"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/CheckoutSettingsOut"
+          },
+          "synthetic": {
+            "title": "Synthetic",
+            "type": "boolean"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "synthetic",
+          "note",
+          "same_platform",
+          "message",
+          "settings"
+        ],
+        "title": "CheckoutOut",
+        "type": "object"
+      },
+      "CheckoutSettingsOut": {
+        "additionalProperties": false,
+        "properties": {
+          "bank": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank"
+          },
+          "first_order": {
+            "default": false,
+            "title": "First Order",
+            "type": "boolean"
+          },
+          "memberships": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Memberships",
+            "type": "array"
+          }
+        },
+        "title": "CheckoutSettingsOut",
         "type": "object"
       },
       "CompareRequest": {
@@ -329,6 +513,128 @@
         "title": "DiscountOut",
         "type": "object"
       },
+      "EstimateOut": {
+        "additionalProperties": false,
+        "properties": {
+          "cheapest": {
+            "default": false,
+            "title": "Cheapest",
+            "type": "boolean"
+          },
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "discounts": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DiscountOut"
+            },
+            "title": "Discounts",
+            "type": "array"
+          },
+          "discounts_total_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discounts Total Paise"
+          },
+          "extra_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra Paise"
+          },
+          "fees": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/FeeOut"
+            },
+            "title": "Fees",
+            "type": "array"
+          },
+          "fees_total_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fees Total Paise"
+          },
+          "items_subtotal_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items Subtotal Paise"
+          },
+          "missing": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "skipped_offers": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SkippedOut"
+            },
+            "title": "Skipped Offers",
+            "type": "array"
+          },
+          "total_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Paise"
+          }
+        },
+        "required": [
+          "platform",
+          "complete"
+        ],
+        "title": "EstimateOut",
+        "type": "object"
+      },
       "FeeOut": {
         "additionalProperties": false,
         "properties": {
@@ -375,6 +681,103 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "ListItemOut": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "default": false,
+            "title": "Available",
+            "type": "boolean"
+          },
+          "current_price_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Price Paise"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "line_total_paise": {
+            "title": "Line Total Paise",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "price_paise": {
+            "title": "Price Paise",
+            "type": "integer"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "size_label": {
+            "title": "Size Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "product_id",
+          "name",
+          "size_label",
+          "platform",
+          "price_paise",
+          "quantity",
+          "line_total_paise"
+        ],
+        "title": "ListItemOut",
+        "type": "object"
+      },
+      "ListOut": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "default": 0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ListItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "saved_total_paise": {
+            "default": 0,
+            "title": "Saved Total Paise",
+            "type": "integer"
+          },
+          "synthetic": {
+            "title": "Synthetic",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "synthetic"
+        ],
+        "title": "ListOut",
         "type": "object"
       },
       "LoginRequest": {
@@ -1474,6 +1877,185 @@
           }
         },
         "summary": "History Item"
+      }
+    },
+    "/list": {
+      "get": {
+        "operationId": "show_list_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Show",
+        "tags": [
+          "list"
+        ]
+      }
+    },
+    "/list/checkout": {
+      "get": {
+        "operationId": "checkout_list_checkout_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Checkout",
+        "tags": [
+          "list"
+        ]
+      }
+    },
+    "/list/items": {
+      "post": {
+        "operationId": "add_list_items_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddItemRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add",
+        "tags": [
+          "list"
+        ]
+      }
+    },
+    "/list/items/{item_id}": {
+      "delete": {
+        "operationId": "remove_list_items__item_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Remove List Items  Item Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove",
+        "tags": [
+          "list"
+        ]
+      },
+      "patch": {
+        "operationId": "change_list_items__item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeItemRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change",
+        "tags": [
+          "list"
+        ]
       }
     },
     "/platforms": {

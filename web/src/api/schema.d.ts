@@ -225,6 +225,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show */
+        get: operations["show_list_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/list/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Checkout */
+        get: operations["checkout_list_checkout_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/list/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add */
+        post: operations["add_list_items_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/list/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove */
+        delete: operations["remove_list_items__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Change */
+        patch: operations["change_list_items__item_id__patch"];
+        trace?: never;
+    };
     "/platforms": {
         parameters: {
             query?: never;
@@ -246,6 +315,18 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AddItemRequest */
+        AddItemRequest: {
+            /** Platform */
+            platform: string;
+            /** Product Id */
+            product_id: string;
+            /**
+             * Quantity
+             * @default 1
+             */
+            quantity: number;
+        };
         /** AnswerRequest */
         AnswerRequest: {
             /** Answer */
@@ -262,6 +343,61 @@ export interface components {
             sections: components["schemas"]["SectionOut"][];
             /** Synthetic */
             synthetic: boolean;
+        };
+        /** ChangeItemRequest */
+        ChangeItemRequest: {
+            /** Platform */
+            platform?: string | null;
+            /** Quantity */
+            quantity?: number | null;
+        };
+        /** CheckoutOut */
+        CheckoutOut: {
+            /** Alert */
+            alert?: string | null;
+            /** Best Platform */
+            best_platform?: string | null;
+            /** Best Total Paise */
+            best_total_paise?: number | null;
+            /**
+             * Estimates
+             * @default []
+             */
+            estimates: components["schemas"]["EstimateOut"][];
+            /**
+             * List Platforms
+             * @default []
+             */
+            list_platforms: string[];
+            /** Message */
+            message: string;
+            /** Note */
+            note: string;
+            /** Same Platform */
+            same_platform: boolean;
+            settings: components["schemas"]["CheckoutSettingsOut"];
+            /** Synthetic */
+            synthetic: boolean;
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: string[];
+        };
+        /** CheckoutSettingsOut */
+        CheckoutSettingsOut: {
+            /** Bank */
+            bank?: string | null;
+            /**
+             * First Order
+             * @default false
+             */
+            first_order: boolean;
+            /**
+             * Memberships
+             * @default []
+             */
+            memberships: string[];
         };
         /** CompareRequest */
         CompareRequest: {
@@ -364,6 +500,50 @@ export interface components {
             /** Kind */
             kind: string;
         };
+        /** EstimateOut */
+        EstimateOut: {
+            /**
+             * Cheapest
+             * @default false
+             */
+            cheapest: boolean;
+            /** Complete */
+            complete: boolean;
+            /**
+             * Discounts
+             * @default []
+             */
+            discounts: components["schemas"]["DiscountOut"][];
+            /** Discounts Total Paise */
+            discounts_total_paise?: number | null;
+            /** Extra Paise */
+            extra_paise?: number | null;
+            /**
+             * Fees
+             * @default []
+             */
+            fees: components["schemas"]["FeeOut"][];
+            /** Fees Total Paise */
+            fees_total_paise?: number | null;
+            /** Items Subtotal Paise */
+            items_subtotal_paise?: number | null;
+            /**
+             * Missing
+             * @default []
+             */
+            missing: string[];
+            /** Platform */
+            platform: string;
+            /** Problem */
+            problem?: string | null;
+            /**
+             * Skipped Offers
+             * @default []
+             */
+            skipped_offers: components["schemas"]["SkippedOut"][];
+            /** Total Paise */
+            total_paise?: number | null;
+        };
         /** FeeOut */
         FeeOut: {
             /** Charged Paise */
@@ -379,6 +559,52 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** ListItemOut */
+        ListItemOut: {
+            /**
+             * Available
+             * @default false
+             */
+            available: boolean;
+            /** Current Price Paise */
+            current_price_paise?: number | null;
+            /** Id */
+            id: number;
+            /** Line Total Paise */
+            line_total_paise: number;
+            /** Name */
+            name: string;
+            /** Platform */
+            platform: string;
+            /** Price Paise */
+            price_paise: number;
+            /** Product Id */
+            product_id: string;
+            /** Quantity */
+            quantity: number;
+            /** Size Label */
+            size_label: string;
+        };
+        /** ListOut */
+        ListOut: {
+            /**
+             * Count
+             * @default 0
+             */
+            count: number;
+            /**
+             * Items
+             * @default []
+             */
+            items: components["schemas"]["ListItemOut"][];
+            /**
+             * Saved Total Paise
+             * @default 0
+             */
+            saved_total_paise: number;
+            /** Synthetic */
+            synthetic: boolean;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -991,6 +1217,147 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ComparisonRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    show_list_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListOut"];
+                };
+            };
+        };
+    };
+    checkout_list_checkout_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutOut"];
+                };
+            };
+        };
+    };
+    add_list_items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddItemRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_list_items__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_list_items__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeItemRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListItemOut"];
                 };
             };
             /** @description Validation Error */

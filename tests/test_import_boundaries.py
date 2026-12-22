@@ -31,6 +31,7 @@ ALLOWED: dict[str, set[str]] = {
         "accounts",
         "adapters",
         "catalog",
+        "checkout",
         "agent",
         "config",
         "db",
