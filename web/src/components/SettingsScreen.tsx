@@ -87,7 +87,7 @@ export function SettingsScreen({ client, user, onSaved, onDeleted }: Props) {
       <div className="page-head">
         <h1>Settings</h1>
         <p>
-          These are used when your list is priced: your card, your memberships, and whether
+          These are used when your list is priced and when you compare a request: your card, your memberships, and whether
           first-order offers apply.
         </p>
       </div>

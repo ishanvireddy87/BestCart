@@ -23,7 +23,7 @@ from bestcart.agent.checkpoint import memory_checkpointer
 from bestcart.agent.explain import template_explainer
 from bestcart.agent.graph import RequestParser, build_graph, resume_agent, run_agent
 from bestcart.agent.llm import build_llm, claude_parser, make_explainer
-from bestcart.agent.state import PlatformResult
+from bestcart.agent.state import PlatformResult, SavedSettings
 from bestcart.api.auth import Auth, auth_routes, cookie_secure
 from bestcart.api.catalog import CatalogSource, catalog_routes
 from bestcart.api.schemas import (
@@ -204,11 +204,17 @@ class Service:
             )
         return self._graph
 
-    def compare(self, text: str, as_of: date | None, user_id: int | None = None) -> CompareResponse:
+    def compare(
+        self,
+        text: str,
+        as_of: date | None,
+        user_id: int | None = None,
+        saved: SavedSettings | None = None,
+    ) -> CompareResponse:
         graph = self.graph()
         thread = self.deps.new_id()
         day = as_of or self.deps.today()
-        result = run_agent(graph, text, day, thread_id=thread)
+        result = run_agent(graph, text, day, thread_id=thread, saved=saved)
         return self._respond(thread, result, text, day, user_id)
 
     def answer(self, thread: str, answer: str, user_id: int | None = None) -> CompareResponse:
@@ -320,7 +326,14 @@ def create_app(deps: Deps | None = None, web_dir: Path | None = None) -> FastAPI
     @app.post("/compare")
     def compare(body: CompareRequest, request: Request) -> CompareResponse:
         user = auth.user(request)
-        return service.compare(body.request_text, body.as_of, None if user is None else user.id)
+        if user is None:
+            return service.compare(body.request_text, body.as_of)
+        saved = SavedSettings(
+            bank=user.bank,
+            memberships=frozenset(user.memberships),
+            first_order=user.first_order,
+        )
+        return service.compare(body.request_text, body.as_of, user.id, saved)
 
     @app.post("/compare/{thread_id}/answer")
     def answer(thread_id: str, body: AnswerRequest, request: Request) -> CompareResponse:

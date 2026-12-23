@@ -4,19 +4,42 @@ from collections.abc import Sequence
 from datetime import date
 
 from bestcart.adapters.base import AdapterError, PlatformAdapter
-from bestcart.agent.state import LineMatch, ParsedRequest, PlatformResult
+from bestcart.agent.state import LineMatch, ParsedRequest, PlatformResult, SavedSettings
 from bestcart.models import Cart, OrderLine
 from bestcart.pricing import landed_cost
 
 
-def cart_for_request(parsed: ParsedRequest, as_of: date) -> Cart:
-    """The buyer's context for the pricing engine, with bank and memberships normalised."""
+def cart_for_request(
+    parsed: ParsedRequest, as_of: date, saved: SavedSettings | None = None
+) -> Cart:
+    """The buyer's context for the pricing engine, with bank and memberships normalised.
+
+    What the request says wins. Saved settings fill only what it left out: a bank, a set of
+    memberships, or first-order offers (a request cannot say "not my first order").
+    """
+    bank = parsed.bank or (saved.bank if saved else None)
+    memberships = parsed.memberships or (saved.memberships if saved else frozenset())
     return Cart(
         as_of=as_of,
-        bank=parsed.bank.strip().casefold() if parsed.bank else None,
-        is_first_order=parsed.is_first_order,
-        memberships=frozenset(name.strip().casefold() for name in parsed.memberships),
+        bank=bank.strip().casefold() if bank else None,
+        is_first_order=parsed.is_first_order or bool(saved and saved.first_order),
+        memberships=frozenset(name.strip().casefold() for name in memberships),
     )
+
+
+def saved_settings_note(parsed: ParsedRequest, saved: SavedSettings | None) -> str | None:
+    """A sentence naming the saved settings that were used, or None when none were."""
+    if saved is None:
+        return None
+    used: list[str] = []
+    if not parsed.bank and saved.bank:
+        used.append(f"{saved.bank.strip()} card")
+    if not parsed.memberships and saved.memberships:
+        names = ", ".join(sorted(name.strip() for name in saved.memberships))
+        used.append(f"{names} membership")
+    if not parsed.is_first_order and saved.first_order:
+        used.append("first-order offers")
+    return f"Used your saved settings: {', '.join(used)}." if used else None
 
 
 def order_lines(matches: Sequence[LineMatch], platform: str) -> tuple[list[OrderLine], list[str]]:

@@ -19,8 +19,13 @@ from bestcart.agent.explain import (
     verify_explanation,
 )
 from bestcart.agent.match import DEFAULT_MIN_COVERAGE, DEFAULT_MIN_SCORE, match_line
-from bestcart.agent.rank import cart_for_request, price_platform, rank_results
-from bestcart.agent.state import AgentState, BasketLine, LineMatch, ParsedRequest
+from bestcart.agent.rank import (
+    cart_for_request,
+    price_platform,
+    rank_results,
+    saved_settings_note,
+)
+from bestcart.agent.state import AgentState, BasketLine, LineMatch, ParsedRequest, SavedSettings
 from bestcart.matching.embed import Embedder
 from bestcart.models import Listing
 from bestcart.tracing import NullTracer, Tracer
@@ -132,9 +137,12 @@ def run_agent(
     *,
     max_steps: int = DEFAULT_MAX_STEPS,
     thread_id: str | None = None,
+    saved: SavedSettings | None = None,
 ) -> dict[str, Any]:
     """Run the graph with a step limit. A paused run returns a "question" to answer."""
-    start = {"request_text": request_text, "as_of": as_of}
+    start: dict[str, Any] = {"request_text": request_text, "as_of": as_of}
+    if saved is not None:
+        start["saved"] = saved
     return _invoke(graph, start, _config(thread_id, max_steps), start)
 
 
@@ -251,13 +259,15 @@ def build_graph(
         return {"matches": matches, "warnings": merge_warnings(state.get("warnings", []), notes)}
 
     def price(state: AgentState) -> dict[str, Any]:
-        cart = cart_for_request(state["parsed"], state["as_of"])
+        saved = state.get("saved")
+        cart = cart_for_request(state["parsed"], state["as_of"], saved)
         results = [
             price_platform(name, adapter, state["matches"], cart)
             for name, adapter in sorted(adapters.items())
         ]
         problems = [f"{r.platform}: {r.problem}" for r in results if r.problem]
-        merged = merge_warnings(state.get("warnings", []), problems)
+        note = saved_settings_note(state["parsed"], saved)
+        merged = merge_warnings(state.get("warnings", []), problems + ([note] if note else []))
         return {"results": results, "warnings": merged}
 
     def clarify(state: AgentState) -> dict[str, Any]:

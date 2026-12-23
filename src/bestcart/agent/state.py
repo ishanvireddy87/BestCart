@@ -26,6 +26,14 @@ class ParsedRequest(DomainModel):
     memberships: frozenset[str] = frozenset()
 
 
+class SavedSettings(DomainModel):
+    """A signed-in person's saved buyer context. It only fills what a request leaves out."""
+
+    bank: str | None = None
+    memberships: frozenset[str] = frozenset()
+    first_order: bool = False
+
+
 class LineMatch(DomainModel):
     """Where one basket line was found: the anchor platform and each platform's equivalent."""
 
@@ -57,6 +65,7 @@ class AgentState(TypedDict, total=False):
     request_text: str
     as_of: date
     parsed: ParsedRequest
+    saved: SavedSettings  # the person's saved settings, used where the request is silent
     candidates: list[dict[str, list[Listing]]]
     matches: list[LineMatch]
     results: list[PlatformResult]
