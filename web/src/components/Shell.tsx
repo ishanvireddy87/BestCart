@@ -90,6 +90,12 @@ export function Shell({ route, session, cartCount, go, onSignOut, bare = false, 
           <NavLink to="compare" route={route} go={go}>
             Compare
           </NavLink>
+          <NavLink to="aisle" route={route} go={go}>
+            Shop
+          </NavLink>
+          <NavLink to="aisle" route={route} go={go}>
+            Shop
+          </NavLink>
           <NavLink to="history" route={route} go={go}>
             History
           </NavLink>

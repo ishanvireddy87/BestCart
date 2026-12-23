@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { createClient, type Client } from "./api/client";
 import type { UserOut } from "./api/types";
+import { AislePage } from "./components/AislePage";
 import { AuthScreen } from "./components/AuthScreen";
 import { CompareScreen } from "./components/CompareScreen";
 import { Gate } from "./components/Gate";
@@ -16,7 +17,7 @@ import { applyTheme, asTheme, type Session } from "./session";
 const defaultClient = createClient();
 
 export function App({ client = defaultClient }: { client?: Client }) {
-  const [route, go] = useRoute();
+  const [route, go, arg] = useRoute();
   const [session, setSession] = useState<Session>({ status: "loading" });
   const [guest, setGuest] = useState(false);
   const [cartCount, setCartCount] = useState(0);
@@ -26,6 +27,13 @@ export function App({ client = defaultClient }: { client?: Client }) {
   const landing =
     session.status === "ready" && session.enabled && !user && !guest && route === "home";
   const view: Route = landing ? "signin" : route;
+
+  const refreshCart = useCallback(() => {
+    client
+      .list()
+      .then((list) => setCartCount(list.count))
+      .catch(() => undefined);
+  }, [client]);
 
   useEffect(() => {
     let current = true;
@@ -51,19 +59,8 @@ export function App({ client = defaultClient }: { client?: Client }) {
       setCartCount(0);
       return;
     }
-    let current = true;
-    client
-      .list()
-      .then((list) => {
-        if (current) setCartCount(list.count);
-      })
-      .catch(() => {
-        if (current) setCartCount(0);
-      });
-    return () => {
-      current = false;
-    };
-  }, [client, user]);
+    refreshCart();
+  }, [user, refreshCart]);
 
   useEffect(() => {
     if (user && (route === "signin" || route === "signup")) go("home");
@@ -166,6 +163,15 @@ export function App({ client = defaultClient }: { client?: Client }) {
         ) : (
           <HomeScreen user={user} go={go} />
         ))}
+      {view === "aisle" && (
+        <AislePage
+          client={client}
+          session={session}
+          sectionId={arg}
+          go={go}
+          onListChanged={refreshCart}
+        />
+      )}
       {view === "history" && historyPage()}
       {authMode && !user && (
         <AuthScreen

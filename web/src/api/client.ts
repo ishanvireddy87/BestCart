@@ -1,13 +1,19 @@
 import type {
+  AddItemRequest,
   AnswerRequest,
+  CatalogOut,
+  ChangeItemRequest,
+  CheckoutOut,
   CompareRequest,
   CompareResponse,
   ComparisonRecord,
   DeleteAccountRequest,
+  ListItemOut,
   ListOut,
   LoginRequest,
   MeOut,
   PlatformInfo,
+  ProductCompareOut,
   SettingsRequest,
   SignupRequest,
   UserOut,
@@ -66,7 +72,15 @@ export function createClient(fetchFn: Fetch = (input, init) => fetch(input, init
     saveSettings: (body: SettingsRequest) => request<UserOut>("/auth/settings", send("PUT", body)),
     deleteAccount: (body: DeleteAccountRequest) =>
       request<StatusOut>("/auth/delete-account", post(body)),
+    catalog: () => request<CatalogOut>("/catalog"),
+    productCompare: (productId: string) =>
+      request<ProductCompareOut>(`/catalog/products/${encodeURIComponent(productId)}/compare`),
     list: () => request<ListOut>("/list"),
+    addItem: (body: AddItemRequest) => request<ListItemOut>("/list/items", post(body)),
+    changeItem: (id: number, body: ChangeItemRequest) =>
+      request<ListItemOut>(`/list/items/${id}`, send("PATCH", body)),
+    removeItem: (id: number) => request<StatusOut>(`/list/items/${id}`, send("DELETE")),
+    checkout: () => request<CheckoutOut>("/list/checkout"),
   };
 }
 

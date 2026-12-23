@@ -7,7 +7,7 @@ import { displayName } from "../session";
 
 interface Props {
   user: UserOut | null;
-  go: (route: Route) => void;
+  go: (route: Route, arg?: string) => void;
 }
 
 /** The select page: two ways to start, then every grocery section. */
@@ -47,7 +47,7 @@ export function HomeScreen({ user, go }: Props) {
         <div className="aisles-head">
           <h2 id="aisles-title">Browse by aisle</h2>
           <p className="note">
-            Aisle pages open in the next update. Until then, compare any item by typing it.
+            Pick an aisle, compare the price on every app, then add it to your list.
           </p>
         </div>
         <ul className="aisles" id="aisles">
@@ -56,14 +56,14 @@ export function HomeScreen({ user, go }: Props) {
               <button
                 type="button"
                 className="aisle"
-                disabled
                 style={{ "--tone": section.tone } as CSSProperties}
+                onClick={() => go("aisle", section.id)}
               >
                 <span className="aisle-icon" aria-hidden="true">
                   {section.icon}
                 </span>
                 <span className="aisle-name">{section.name}</span>
-                <small>Opens soon</small>
+                <small>See products</small>
               </button>
             </li>
           ))}

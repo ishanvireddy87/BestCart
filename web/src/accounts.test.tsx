@@ -69,12 +69,6 @@ describe("the select page", () => {
     const heading = await screen.findByText("Which app is really cheapest?");
     await waitFor(() => expect(heading.closest("[hidden]")).toBeNull());
   });
-
-  it("shows aisles as not open yet", async () => {
-    render(<App client={fakeClient(signedInAsAsha)} />);
-    await screen.findByText("Hi Asha");
-    expect((screen.getByText("Chips").closest("button") as HTMLButtonElement).disabled).toBe(true);
-  });
 });
 
 describe("pages that need an account", () => {
