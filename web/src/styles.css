@@ -622,3 +622,24 @@ input[type="password"]:focus-visible, textarea:focus-visible {
 .qty { max-width: 8rem; margin-bottom: 0.75rem; }
 input[type="number"] { width: 100%; font: inherit; padding: 0.6rem 0.8rem; border: 1px solid var(--field-line); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
 .gate-note .actions { display: flex; gap: 0.5rem; }
+
+/* ===== list page (A5b) ===== */
+.list-row { flex-wrap: wrap; align-items: flex-start; }
+.list-main { flex: 1 1 18rem; display: grid; gap: 0.75rem; }
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--rule); border-radius: 999px; background: var(--paper); }
+.stepper button { width: 2.2rem; height: 2.2rem; padding: 0; border: 0; border-radius: 50%; text-align: center; }
+.stepper-value { min-width: 2rem; text-align: center; font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; }
+.row-actions > .ghost { padding: 0.4rem 0.9rem; font-size: 0.85rem; }
+.move { flex-basis: 100%; display: grid; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px dashed var(--rule); }
+.move-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.mixed { margin: 0 0 1rem; padding: 0.6rem 0.9rem; border-radius: 14px; background: var(--warn-bg); color: var(--warn-ink); }
+.check-action { margin: 1.25rem 0 2rem; }
+.check { margin: 0 0 2rem; }
+.callout { margin: 0 0 1rem; padding: 0.9rem 1.1rem; border-radius: 18px; }
+.callout p { margin: 0.25rem 0 0; }
+.callout-warn { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--marigold); }
+.callout-warn strong { font-family: var(--font-display); font-size: 1.15rem; }
+.callout-ok { background: var(--leaf-soft); color: var(--ink); border: 1px solid var(--leaf); }
+.best { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0 0 0.75rem; padding: 0.8rem 1.1rem; border-radius: 18px; background: var(--leaf); color: var(--leaf-ink); }
+.best strong { font-family: var(--font-display); font-size: 1.3rem; font-variant-numeric: tabular-nums; }

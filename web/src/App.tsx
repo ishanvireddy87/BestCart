@@ -183,7 +183,7 @@ export function App({ client = defaultClient }: { client?: Client }) {
         />
       )}
       {view === "settings" && settingsPage()}
-      {view === "list" && <ListScreen client={client} session={session} go={go} />}
+      {view === "list" && <ListScreen client={client} session={session} go={go} onListChanged={refreshCart} />}
     </Shell>
   );
 }
